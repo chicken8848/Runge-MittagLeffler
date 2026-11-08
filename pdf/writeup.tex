@@ -8,6 +8,9 @@
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\just}[1]{\text{(#1)}}
 \newcommand{\App}{\operatorname{App}}
+\newcommand{\RAT}{\operatorname{RAT}}
+\newcommand{\holo}{\mathcal{O}}
+\newcommand{\mero}{\mathcal{M}}
 % allow long Lean identifiers to break after an underscore
 \DeclareRobustCommand{\_}{\ifmmode\mathunderscore\else\textunderscore\allowbreak\fi}
 
@@ -214,29 +217,91 @@ such that $|f(z) - R(z)| < \varepsilon$, for all $z \in K$.
   \end{aligned} 
   \]
 \end{proof}
+
 \subsection{Lemma 0 and Lemma 1: approximable functions}
 \label{sec:lemma01}
-Nothing in the proof of the weak Runge theorem used the precise shape of the approximating rational
-functions: it only used that a sum of functions that can be approximated can be approximated, and
-that the same is true of uniform limits.  Those two facts are the lecturer's Lemma 0 and Lemma 1, and
-isolating them makes the rest of the argument almost formal, because it lets one prove approximation
-statements \emph{on generators}.  In the Lean formalization this abstraction pays off in a definite
-way: what the notes do with double sequences and $\varepsilon/2$'s becomes the statement that a
-certain set is a \emph{subalgebra}.
+What has been proved so far is the \emph{weak} Runge theorem: if $K$ is a compact subset of the open
+set $G$, every function holomorphic on $G$ is a uniform limit on $K$ of rational functions whose poles
+lie anywhere in $\mathbb{C}_{\infty} - K$ --- in fact anywhere in $G - K$, because the cycle produced
+by the enhanced separation lemma is contained in $G - K$ and no pole at $\infty$ is needed.  This is
+the largest pole set that could ever be allowed, and it is also the least useful one: it depends on
+$K$, and through the Cauchy cycle it depends on $f$.  \emph{Runge's theorem} asserts that the poles
+may be forced into a set $E$ that is chosen in advance, subject only to the requirement that $E$ meet
+each component of $\mathbb{C}_{\infty} - K$.  Since $E \subseteq \mathbb{C}_{\infty} - K$, this means
+that a \emph{smaller} class of approximating functions already suffices, and that is the only thing
+that has to be proved beyond the weak theorem.
 
-Fix a set $K \subseteq \mathbb{C}$ and a $\mathbb{C}$-subalgebra $A$ of the algebra of all functions
-$\varphi: K \to \mathbb{C}$.  Following \texttt{Conway.Approximable}, write $f \in \App(A)$ when
+Both results are statements of the same shape: ``every $f$ holomorphic on $G$ is a uniform limit on
+$K$ of functions belonging to a certain class of rational functions with restricted poles''.  With
+$\RAT(K)$ for the rational functions that have no pole on $K$ and
+\[
+\begin{aligned}
+  \RAT_E(K) &:= \{ r \in \RAT(K) : \text{every pole of } r \text{ lies in } E \}
+  && \just{poles in $E$} ,
+\end{aligned}
+\]
+weak Runge says that $f|_K$ is a uniform limit of elements of
+$\RAT_{\mathbb{C}_{\infty} - K}(K)$ and Runge's theorem says that it is a uniform limit of elements of
+$\RAT_{E \cup \{\infty\}}(K)$.  A rational function is of course an equivalence class $\frac{p}{q}$,
+so ``its poles lie in $E$'' has to be read as ``it admits a representative whose denominator does not
+vanish outside $E$''; in particular $\RAT_E(K)$ is defined by the location of the poles and not by a
+particular formula, and it is an algebra.
+
+Two purely formal facts about uniform approximation, which the proofs use over and over, are what make
+the rest of the argument manageable.  They say nothing about complex analysis.
+
+\medskip
+\noindent\emph{Lemma 0.}  \emph{If $\{f_n\}$ converges to $f$ uniformly on $K$ and $\{g_n\}$ converges
+to $g$ uniformly on $K$, then $\{f_n + g_n\}$ converges to $f + g$ uniformly on $K$.}
+
+\begin{proof}
+Given $\varepsilon > 0$ choose $N$ beyond which $\|f - f_n\|_K < \frac{\varepsilon}{2}$ and
+$\|g - g_n\|_K < \frac{\varepsilon}{2}$; then $\|(f + g) - (f_n + g_n)\|_K < \varepsilon$.
+\end{proof}
+
+\medskip
+\noindent\emph{Lemma 1 (the diagonal argument).}  \emph{Suppose $\{f_n\}$ converges to $f$ uniformly on
+$K$, and suppose that for each $n$ there is a sequence $\{g^{(n)}_j\}_{j \geq 1}$ converging to $f_n$
+uniformly on $K$.  Then some subsequence of the double sequence $\{g^{(n)}_j\}$ converges to $f$
+uniformly on $K$.}
+
+\begin{proof}
+For each $n$ choose $j(n)$ such that $\|g^{(n)}_j - f_n\|_K < \frac1n$ whenever $j \geq j(n)$, which is
+possible because $g^{(n)}_j \to f_n$, and choose the $j(n)$ increasing.  Then
+$\{(n, j(n))\}$ is a subsequence of the double sequence and
+\[
+\begin{aligned}
+  \big\|g^{(n)}_{j(n)} - f \big\|_K \leq \big\|g^{(n)}_{j(n)} - f_n \big\|_K + \|f_n - f\|_K
+  < \frac1n + \|f_n - f\|_K \longrightarrow 0
+\end{aligned}
+\]
+by the two hypotheses, so $\{g^{(n)}_{j(n)}\}$ is the required subsequence.
+\end{proof}
+
+\noindent Lemma 0 says that ``is a uniform limit of'' is compatible with addition; Lemma 1 says that it
+is \emph{transitive}: if $f$ is a uniform limit of functions each of which is itself a uniform limit of
+functions of a third class, then $f$ is a uniform limit of functions of that third class.  Their
+combined use in Runge's theorem is the reduction to ``one pole at a time'' that appears in the proof
+below: Lemma 1 lets one replace $f$ by a single rational approximant, and Lemma 0 lets one treat the
+summands of a partial fraction decomposition one at a time and add the approximations afterwards.
+
+The cleanest way to keep track of this is to isolate the property rather than the sequences.  Fix a set
+$K \subseteq \mathbb{C}$ and a $\mathbb{C}$-subalgebra $A$ of the algebra of all functions
+$\varphi: K \to \mathbb{C}$, and write $\App(A)$ for the set of functions that are approximable by $A$
+on $K$:
 \[
 \begin{aligned}
   \forall \varepsilon > 0,\ \exists u \in A,\ \forall z \in K, \quad && |f(z) - u(z)| &< \varepsilon &&
-  \just{$f$ is approximable by $A$ on $K$} .
+  \just{$f \in \App(A)$} .
 \end{aligned}
 \]
-The algebras that appear in Runge's theorem are all defined in Lean as $\mathbb{C}$-algebras
-\emph{generated by explicitly given functions}, which is a small but real decision: the phrase
-``rational functions whose poles lie in $E$'' is not analysed through numerators and denominators but
-is \emph{defined} by its partial fraction expansion.  Writing $\iota_a$ for the generator
-$z \mapsto (z - a)^{-1}$ and $\zeta$ for the coordinate function $z \mapsto z$ on $K$,
+Then Lemma 0 says that $\App(A)$ is closed under addition, Lemma 1 says that
+$\App(\App(A)) = \App(A)$ in the sense that approximation is transitive, and neither statement
+mentions a sequence.  The algebras that appear in Runge's theorem are all defined in Lean as
+$\mathbb{C}$-algebras \emph{generated by explicitly given functions}, which is a small but real
+decision: the phrase ``rational functions whose poles lie in $E$'' is not analysed through numerators
+and denominators but is \emph{defined} by its partial fraction expansion.  Writing $\iota_a$ for the
+generator $z \mapsto (z - a)^{-1}$ and $\zeta$ for the coordinate function $z \mapsto z$ on $K$,
 \begin{align*}
   \mathbb{C}_{E}(z)|_{K} &:= \mathbb{C}[\iota_a : a \in E]
     && \text{\texttt{RatAlg E K}: no pole at } \infty, \\
@@ -248,23 +313,41 @@ $z \mapsto (z - a)^{-1}$ and $\zeta$ for the coordinate function $z \mapsto z$ o
     && \text{\texttt{PoleAt q K}: one pole at } q .
 \end{align*}
 Adjoining $\zeta$ is exactly what ``allowing a pole at $\infty$'' means for a rational function on
-$\mathbb{C}_{\infty}$, so the lecturer's \emph{``take $E = \{\infty\}$''} is literally
-$\texttt{Polys K} = \texttt{RatAlgInf } \varnothing \texttt{ K}$, and \emph{``rational functions with
-only one pole at $q$''} is literally ``polynomials in $(z - q)^{-1}$''.  The point of the definition is
-that a function of $K$ belongs to $\mathbb{C}_E(z)|_K$ \emph{by construction} as soon as each generator
-$\iota_a$, $a \in E$, does, together with the constants: this is
-\texttt{Algebra.adjoin\_le}, and it is the formal content of \emph{``by partial fractions expansion we
-may assume that $f$ has only one pole''}.
+$\mathbb{C}_{\infty}$: the value of $r(\frac1w)$ at $w = 0$ is read off the degree of the polynomial
+part.  So the shorthand ``take $E = \{\infty\}$'' is literally
+$\texttt{Polys K} = \texttt{RatAlgInf } \varnothing \texttt{ K}$, and ``rational functions with only
+one pole at $q$'' is literally ``polynomials in $(z - q)^{-1}$''.  That this is the right definition is
+the content of the partial fraction expansion, which we record because it is the one algebraic fact
+about $\mathbb{C}(z)$ that the proof of Runge's theorem uses.
 
-With these conventions:
+\medskip
+\noindent\emph{Partial fractions.}  \emph{Let $R(z) = \frac{p(z)}{q(z)} \in \mathbb{C}(z)$ with $p$,
+$q$ polynomials without common factors, and let $q(z) = c (z - a_1)^{k_1} \cdots (z - a_m)^{k_m}$ be
+the factorization of $q$ in $\mathbb{C}[z]$, with $c \in \mathbb{C}^{\times}$, the $a_j$ pairwise
+distinct and $k_j \geq 1$.  Then there are unique polynomials $P, g_1, \dots, g_m \in \mathbb{C}[z]$
+with $\deg g_j < k_j$ such that}
+\[
+\begin{aligned}
+  R(z) = P(z) + \sum_{j = 1}^{m} \frac{g_j(z)}{(z - a_j)^{k_j}}
+  && \just{$P$ is the polar part at $\infty$} .
+\end{aligned}
+\]
+
+\noindent The summands are rational functions with only one pole each in $\mathbb{C}$, and since
+$\frac{g_j(z)}{(z - a_j)^{k_j}}$ is a polynomial in $\frac{1}{z - a_j}$, the conclusion is
+\[
+\begin{aligned}
+  \mathbb{C}_{E \cup \{\infty\}}(z)\big|_{K} = \RAT_{E \cup \{\infty\}}(K)\big|_{K}
+  && \just{as algebras of functions on $K$} .
+\end{aligned}
+\]
+The point of defining $\mathbb{C}_{E \cup \{\infty\}}(z)|_K$ as an $\mathrm{adjoin}$ is that a function
+of $K$ belongs to it \emph{by construction} as soon as each generator $\iota_a$, $a \in E$, does,
+together with the constants: this is \texttt{Algebra.adjoin\_le}, and it is the formal content of
+``by partial fractions expansion we may assume that $f$ has only one pole''.
+
 \begin{itemize}
-\item \textbf{Lemma 0} (lecture 14 p.2) is the observation that uniform limits add: if
-  $\{f_n\} \to f$ and $\{g_n\} \to g$ uniformly on $K$ then $\{f_n + g_n\} \to f + g$ uniformly on $K$
-  (\texttt{TendstoUniformOn.add}, an $\varepsilon/2$ argument).  The form actually used in the two
-  proofs is the consequence $\App(A)$ is closed under finite sums
-  (\texttt{Approximable.add}, iterated as \texttt{Approximable.sum}) --- this is the step
-  \emph{``it suffices to show the approximation claim for each $f_j$''} of lecture 13 p.2.
-\item The formalization uncovers a hypothesis that the notes leave silent: to pass from the generator
+\item \textbf{A hypothesis that the reduction leaves behind.}  To pass from the generator
   $\iota_{z_0}$ to $\frac{c}{(z - z_0)^n}$ one must \emph{multiply} approximating functions, and that
   needs a uniform bound.  Concretely
   (\texttt{Approximable.mul\_of\_mem\_bounded}): if $f \in \App(A)$, $g \in A$ and $\|g\|_K \leq C$,
@@ -277,18 +360,20 @@ With these conventions:
   \]
   In applications the bound is automatic --- a rational function whose poles avoid the compact set $K$
   is bounded on $K$ (\texttt{RatAlgOn.le\_boundedAlg}) --- but it is a real hypothesis, and it is the
-  reason why poles may never be pushed \emph{onto} $K$ anywhere in this proof.
+  reason why poles may never be pushed \emph{onto} $K$ anywhere in this proof: an approximating
+  sequence that is allowed to blow up on $K$ no longer has a constant $C$ to absorb.
   The payoff is that, whenever $A$ consists of bounded functions, $\App(A)$ is a
-  \emph{subalgebra} (\texttt{approximableSubalgebra}): this is Lemma 0 in its final form.
-\item \textbf{Lemma 1} (lecture 14 p.2) is the ``double sequence'' (diagonal) argument: approximation
-  is transitive.  If every element of a subalgebra $C$ lies in $\App(A)$, then
-  $\App(C) \subseteq \App(A)$ (\texttt{Approximable.trans}): given $\varepsilon$, first approximate
-  $f$ within $\varepsilon/2$ by $v \in C$, then approximate $v$ within $\varepsilon/2$ by $u \in A$.
-  In sequence form (\texttt{exists\_tendstoUniformOn\_diag}) the lecturer's ``choose a diagonal
-  subsequence'' is the explicit choice $\varphi(n) := $ an index beyond which the $n$-th row is
-  $\frac{1}{n+2}$-close to $F_n$.
+  \emph{subalgebra} (\texttt{approximableSubalgebra}): sums, products and scalar multiples of
+  approximable functions are approximable.
+\item \textbf{Transitivity.}  With $\App$ written down, Lemma 1 is the statement that if every element
+  of a subalgebra $C$ lies in $\App(A)$, then $\App(C) \subseteq \App(A)$
+  (\texttt{Approximable.trans}): given $\varepsilon$, first approximate $f$ within $\varepsilon/2$ by
+  $v \in C$, then approximate $v$ within $\varepsilon/2$ by $u \in A$.  In sequence form
+  (\texttt{exists\_tendstoUniformOn\_diag}) the diagonal of the proof above is the explicit choice
+  $\varphi(n) := {}$ an index beyond which the $n$-th row is $\frac{1}{n + 2}$-close to $F_n$.
 \end{itemize}
 
+\medskip
 Slogans are useful here, and they are what the Lean proof of Runge's theorem really is.  Let $E$ be
 the allowed pole set and note $\mathbb{C}_{E \cup \{\infty\}}(z)|_K \leq$ bounded functions.  Then
 \emph{Runge's theorem} for the compact set $K$ is the single inclusion of subalgebras
@@ -311,7 +396,7 @@ which points of $\mathbb{C}_{\infty} - K$ we would like to be allowed to use.  A
 the permitted pole set $E$ is supplied by the pole pushing lemma, and by the observation that the
 hypothesis ``$E$ meets every component of $\mathbb{C}_{\infty} - K$'' is precisely what is needed to
 use it.  The idea is that a pole can be moved \emph{towards} $K$ as far as the Laurent expansion
-allows.
+allows --- and, in the other direction, towards $\infty$ as far as a Taylor expansion allows.
 
 \medskip
 \noindent\emph{Lemma (``pole pushing'', one segment).}  \emph{Let $K \subset \mathbb{C}$ be compact
@@ -320,6 +405,12 @@ and let $f \in \mathbb{C}(z)$ have only one pole $z_0 \in \mathbb{C}_{\infty} - 
 Let $a \in \mathbb{C} - K$ satisfy $[a, z_0] \subset \mathbb{C}_{\infty} - K$ and
 $|a - z_0| < d(K, [a, z_0])$, where $d$ is the distance between sets.  Then there is a sequence of
 rational functions with only one pole at $a$ converging to $f$ uniformly on $K$.}
+
+Geometrically, the two hypotheses on $a$ say that $a$ lies in the same component of
+$\mathbb{C}_{\infty} - K$ as $z_0$ and that the closed disc $\overline{B}(a; |a - z_0|)$ --- the disc
+centred at $a$ through the old pole --- misses $K$, with a margin.  The new pole $a$ is thus strictly
+closer to $K$ than the old one, and the lemma says that the price for moving the pole is nothing at
+all: the same function is still approximable.
 
 \begin{proof}
 Put $\delta := d(K, [a, z_0])$, so that
@@ -415,8 +506,10 @@ By Lemma 0 it is enough to treat the generator $\iota_{z_0}$.
 \noindent\emph{The case $w = \infty$.}  Choose $a \in \mathbb{C}$ and $R > 0$ with
 $K \subset B(a; R)$ and $z_0 \notin \overline{B}(a; R)$; the power series expansion of $\iota_{z_0}$
 centred at $a$ converges normally on the compact set $K$, and its partial sums are polynomials
-converging to $\iota_{z_0}$ uniformly on $K$ (this is item 4 above).  See the paragraph after the
-proof for the small gap in this sentence and how the formalization closes it.
+converging to $\iota_{z_0}$ uniformly on $K$ (item 4 above).  Such a disc exists if the component of
+$z_0$ is the unbounded component of $\mathbb{C}_{\infty} - K$ and $z_0$ can be joined to $\infty$
+inside it by a path that stays outside $\overline{B}(a; R)$; the paragraph after the proof explains
+the small gap in the naive sentence and how the formalization closes it.
 
 \smallskip
 \noindent\emph{The case $w \in \mathbb{C}$.}  The component $U$ of the open set
@@ -438,8 +531,8 @@ sentence above worth checking is $\delta > 0$: the polygon $P := \bigcup_j \gamm
 disjoint from the closed set $K$, so $d(K, P) > 0$, and the infimum is attained because it is the
 minimum of the continuous function $\|z - w\|$ on the compact set $K \times P$ (this is the step
 \texttt{exists\_iInf\_of\_isCompact\_prod} in the formalization; the case $K = \varnothing$ is what
-forces $K$ to be nonempty in a few of the statements of \texttt{Conway/\allowbreak PolePushing.lean}).  The
-composition of ``$f$ is
+forces $K$ to be nonempty in a few of the statements of \texttt{Conway/\allowbreak PolePushing.lean}).
+The composition of ``$f$ is
 approximable by $\mathbb{C}_{\{z_{j+1}\}}(z)|_K$'' with ``$\iota_{z_{j+1}}$ is approximable by
 $\mathbb{C}_{\{z_j\}}(z)|_K$'' is Lemma 1.  At $j = n$ the pole is at $w = z_{n+1}$.
 \end{proof}
@@ -466,18 +559,23 @@ $\mathbb{C}_{\{z_j\}}(z)|_K$'' is Lemma 1.  At $j = n$ the pole is at $w = z_{n+
   \end{gathered}
   \]
   where $\texttt{Target K (some } w) := \mathbb{C}_{\{w\}}(z)|_K$ and $\texttt{Target K none} :=$
-  polynomials.  Proving it by induction over the predicate reproduces the lecturer's induction
+  polynomials.  Proving it by induction over the predicate reproduces the induction above
   line-for-line, and it makes the two places where Lemma 0 and Lemma 1 are used visible: \texttt{push}
   and \texttt{trans} both end with \texttt{Approximable.all\_poleAt}, which lifts the approximation of
   the \emph{generator} to all of $\mathbb{C}_{\{w\}}(z)|_K$ using Lemma 0, and then compose with
   \texttt{Approximable.trans} (Lemma 1).
-\item \textbf{Why ``$\infty$ not allowed'' is written next to the lemma.}  Lemma 0 needs its algebra
-  to consist of bounded functions on $K$.  The formalization keeps track of this by proving, from the
+\item \textbf{Why the pole at $\infty$ is excluded from the one-segment lemma.}  Lemma 0 needs its
+  algebra to consist of bounded functions on $K$, and $\mathbb{C}[\zeta]$ does not: polynomials are
+  unbounded on any $K$ with more than one point.  The formalization keeps track of this by proving,
+  from the
   very shape of a chain, that its endpoint is a \emph{valid} pole
   (\texttt{validPole\_of\_poleChain}: \texttt{w $\notin$ K}) and that the target algebra is bounded
-  (\texttt{PoleChain.target\_le\_boundedAlg}).  In other words: intermediate poles must stay off $K$,
-  which is exactly what the annotation in the notes is protecting.
-\item \textbf{A gap in the case $w = \infty$, found by formalizing it.}  The hypothesis ``$K \subset
+  (\texttt{PoleChain.target\_le\_boundedAlg}).  In other words: intermediate poles must stay off $K$
+  and stay finite, which is exactly what the annotation ``$\infty$ not allowed'' next to the pole
+  pushing lemma is protecting.  A polynomial is \emph{allowed} as a final answer --- that is the
+  content of \texttt{endT} --- but it can never be an intermediate step of a chain that is afterwards
+  pushed again.
+\item \textbf{The case $w = \infty$ needs more care than it looks.}  The hypothesis ``$K \subset
   B(a; R)$ and $z_0 \notin \overline{B}(a; R)$'' is \emph{not} available for an arbitrary $z_0$ in the
   unbounded component of $\mathbb{C}_{\infty} - K$: take $K$ to be the union of two closed discs and
   $z_0$ a point of the gap between them, which belongs to the unbounded component but is surrounded by
@@ -488,37 +586,97 @@ $\mathbb{C}_{\{z_j\}}(z)|_K$'' is Lemma 1.  At $j = n$ the pole is at $w = z_{n+
   (\texttt{poleChain\_none\_of\_unbounded}).
 \item \textbf{The one topological axiom.}  That the component $U$ is polygonally connected is a theorem
   about the plane (the open mapping theorem, equivalently invariance of domain: components of open
-  subsets of $\mathbb{C}$ are open and path connected).  The formalization takes it as an axiom
+  subsets of $\mathbb{C}$ are open and path connected, and a polygon is uniformly approximable by a
+  path in the local path connected sets that make $U$ up).  The formalization takes it as an axiom
   \texttt{exists\_poleChain\_of\_sameComponent}, and it is one of the only two axioms of the whole
   development; it is exactly the sentence ``since $U \subset \mathbb{C}_{\infty}$ is locally path
-  connected'' that the notes use without further comment.
+  connected'' above, with the polygonal path made explicit.
 \end{itemize}
 
 \subsection{Runge's Theorem for compact subsets of open sets}
 \label{sec:rungecompact}
-\emph{Theorem (Runge, 1.7 for compact subsets of open sets).}  \emph{Let $G \subset \mathbb{C}$ be an
+\emph{Theorem (Runge, VIII.1.7 for compact subsets of open sets).}  \emph{Let $G \subset \mathbb{C}$ be an
 open set and let $K \subset G$ be a compact subset.  Let $E \subseteq \mathbb{C}_{\infty} - K$ be a
 subset that meets each component of $\mathbb{C}_{\infty} - K$.  Then for any function $f: G \to
 \mathbb{C}$, holomorphic on $G$, and any $\varepsilon > 0$, there is a rational function $R$ whose
 poles lie only in $E$ such that $|f(z) - R(z)| < \varepsilon$ for all $z \in K$.}
 
-The hypothesis on $E$ is the lecturer's gloss \emph{``$E$ has a point in each `hole' of $K$, and $E$
-has a point near $\infty$ in $\mathbb{C}_{\infty}$ (usually just take $\infty$ itself)''}: formally
-(\texttt{Conway.MeetsComponents}) it says
-\[
-\begin{aligned}
-  \forall w \notin K, \quad & \text{either } \big(\exists z \in E, z \in \text{component of } w \text{ in }
-  \mathbb{C} - K\big) \\
-  & \text{or } \big(\infty \text{ is an allowed pole and the component of } w \text{ is unbounded}\big).
-\end{aligned}
-\]
-Since $K$ is compact, the component of $\mathbb{C}_{\infty} - K$ through $\infty$ is the unique
-unbounded component of $\mathbb{C} - K$, so this is literally ``$E \cup \{\infty\}$ meets every
-component of $\mathbb{C}_{\infty} - K$'', written in a way that does not mention the sphere.
+The statement is worth reading twice, because the hypothesis on $E$ is the whole content of the
+theorem, and it has a short geometric reading.  Since $K$ is compact, $\mathbb{C}_{\infty} - K$ has
+exactly one unbounded component --- the one that contains $\infty$ --- and its bounded components are
+the ``holes'' of $K$: a bounded component is a bounded open set surrounded by $K$.  Thus ``$E$ meets
+each component of $\mathbb{C}_{\infty} - K$'' says
+\begin{itemize}[leftmargin=*,nosep]
+\item $E$ has a point in each hole of $K$, \emph{and}
+\item $E$ has a point near $\infty$ in $\mathbb{C}_{\infty}$, in the unique unbounded component ---
+  usually one simply takes $\infty$ itself.
+\end{itemize}
+If $K = K_1 \cup K_2$ is the union of two disjoint compact blobs, then $\mathbb{C}_{\infty} - K$ is
+connected (its only complementary component runs around both blobs and contains $\infty$), so no
+condition at all is imposed on $K$ beyond $E \neq \varnothing$; but if $K$ is a single blob with two
+holes in it, then $E$ must contain one point in each of the two holes and one point outside $K$ in the
+unbounded component.  Note that $f$ is only required to be holomorphic on \emph{some} open set
+containing $K$: the theorem is a statement about the singularities of $f$ relative to $K$, not about
+its behaviour elsewhere.
+
+\medskip
+\noindent\emph{Two examples to keep in mind.}  Writing $\operatorname{ann}(a; \rho_1, \rho_2) := \{z :
+\rho_1 < |z - a| < \rho_2\}$:
+\begin{itemize}[leftmargin=*]
+\item $G = B(a; R)$ an open disc, $K = \overline{B}(a; r)$ a smaller closed disc and $E = \{\infty\}$.
+  Then $\mathbb{C}_{\infty} - K$ is connected --- $K$ has no holes --- so the theorem yields
+  \emph{polynomial} approximation, and its proof, applied to the Cauchy integral over the circle of
+  radius $R$, is exactly the proof that the Taylor series $\sum_n c_n (z - a)^n$ converges normally on
+  the closed discs $K \subset G$.
+\item $G = \operatorname{ann}(a; R_1, R_2)$ an open annulus, $K = \{z : r_1 \leq |z - a| \leq r_2\}$ a
+  closed sub-annulus, $R_1 < r_1 < r_2 < R_2$, and $E = \{a, \infty\}$.  Now
+  $\mathbb{C}_{\infty} - K$ has exactly two
+  components, the disc $\{|z - a| < r_1\}$, which contains $a$, and the unbounded one, which contains
+  $\infty$, so $E$ meets each of them; the theorem yields approximation by rational functions with
+  poles only at $a$ and $\infty$, and its proof, applied to the Cauchy integral over the two boundary
+  circles, is exactly the proof that the Laurent series $\sum_{n \in \mathbb{Z}} c_n (z - a)^n$
+  converges normally on the closed sub-annuli $K \subset G$.  Dropping the inner pole from $E$ --- that
+  is, asking for polynomials --- is impossible, because $\frac{1}{z - a}$ is holomorphic near $K$ and
+  its integral over $\{z : |z - a| = r_1\}$ is $2\pi i$ while polynomials integrate to $0$.
+\end{itemize}
+Runge's theorem is the common generalization of these two classical facts: the pole set plays the role
+of the set of ``directions in which $f$ is allowed to blow up'', and the components of
+$\mathbb{C}_{\infty} - K$ are the obstructions.  Finally, taking $\varepsilon := \frac1n$ in the
+theorem turns it into a statement about sequences: there is a sequence of rational functions with
+poles only in $E$ converging to $f$ \emph{uniformly on $K$} --- in the older terminology, converging
+\emph{normally} on $K$, where ``normally on $G$'' will mean uniformly on every compact subset of $G$.
 
 \begin{proof}
-The proof is the four steps the lecturer marks in the margin, and each of them is one of the
-machinery pieces above; we spell out where each is used.
+The proof is a chain of reductions, each of which is one of the tools built above.
+
+\smallskip
+\noindent\emph{(1) Reduce to a rational function with poles in $\mathbb{C} - K$.}  By the weak Runge
+theorem, applied to $f$ on $K$ with tolerance $\frac{\varepsilon}{2}$, some $r \in
+\RAT_{\mathbb{C}_{\infty} - K}(K)$ satisfies $\|f - r\|_K < \frac{\varepsilon}{2}$.  If each such $r$
+is approximable on $K$ by rational functions with poles in $E$, then so is $f$, by Lemma 1.  In other
+words, it suffices to prove the theorem for $f \in \mathbb{C}(z)$ with poles in $\mathbb{C} - K$; no
+pole at $\infty$ appears at this stage, because the weak theorem never produces one.
+
+\smallskip
+\noindent\emph{(2) Reduce to a single pole.}  By the partial fraction expansion, such an $r$ is a sum
+$P + \sum_j \frac{g_j}{(z - a_j)^{k_j}}$ with the $a_j \in \mathbb{C} - K$ distinct and $P$ a
+polynomial.  By Lemma 0 it is enough to approximate each summand separately, so we may assume
+$f(z) = \frac{c}{(z - z_0)^n}$ with $c \in \mathbb{C}^{\times}$, $n \geq 1$, and $z_0 \in \mathbb{C} -
+K$ --- or $f = P$ a polynomial, which is already taken care of if $\infty$ is an allowed pole.
+
+\smallskip
+\noindent\emph{(3) Move the pole to $E$.}  Let $U$ be the component of $\mathbb{C}_{\infty} - K$ that
+contains $z_0$.  By hypothesis there is a point $w \in E$ in this component, or else $\infty$ is an
+allowed pole and $U$ is the unbounded component.  In the first case the chain lemma expresses
+$\frac{c}{(z - z_0)^n}$ as a uniform limit on $K$ of rational functions with a single pole at $w$, and
+$\RAT_{\{w\}}(K) \subseteq \RAT_E(K)$.  In the second case the chain lemma with $w = \infty$ expresses
+it as a uniform limit on $K$ of \emph{polynomials}, which are allowed because $\infty \in E$.
+
+\smallskip
+\noindent\emph{(4) Put the pieces together.}  In both cases every generator $\iota_{z_0}$, $z_0 \in
+\mathbb{C}_{\infty} - K$, of the algebra $\mathbb{C}_{\mathbb{C}_{\infty} - K}(z)|_K$ belongs to
+$\App(\mathbb{C}_{E \cup \{\infty\}}(z)|_K)$, so by \texttt{Algebra.adjoin\_le} the whole algebra does,
+and this is the theorem:
 \[
 \begin{aligned}
   f \sim_{\text{on } K} \mathbb{C}_{\mathbb{C}_{\infty} - K}(z)\big|_{K}
@@ -528,25 +686,30 @@ machinery pieces above; we spell out where each is used.
   && \just{check generators, by Lemma 0 $+$ Lemma 1}
 \end{aligned}
 \]
-and a generator of $\mathbb{C}_{\mathbb{C}_{\infty} - K}(z)|_K$ is $\iota_{z_0} : z \mapsto (z - z_0)^{-1}$
-with $z_0 \in \mathbb{C}_{\infty} - K$, \emph{i.e.} $z_0 \notin K$.  There are now two cases.
-\begin{itemize}
-\item \emph{The component $U$ of $z_0$ in $\mathbb{C}_{\infty} - K$ contains a point $w \in E$.}
-  Then $\iota_{z_0}$ is the uniform limit on $K$ of rational functions with a single pole at $w$
-  by ``hence pole pushing'' (the chain lemma), and $\mathbb{C}_{\{w\}}(z)|_K \subseteq
-  \mathbb{C}_{E}(z)|_K$, so $\iota_{z_0}$ is approximable by rational functions with poles in $E$.
-\item \emph{$\infty$ is an allowed pole and $U$ is the unbounded component.}  Then the chain lemma
-  with $w = \infty$ expresses $\iota_{z_0}$ as a uniform limit on $K$ of \emph{polynomials}, and
-  polynomials are allowed since $\infty \in E$.
-\end{itemize}
-In both cases $\iota_{z_0} \in \App(\mathbb{C}_{E \cup \{\infty\}}(z)|_K)$, and \texttt{Algebra.adjoin\_le}
-turns this single statement --- about one generator at a time, with no mention of sums or products ---
-into the theorem for arbitrary $f$.
+Nothing in the argument is uniform in $E$: choosing $E$ smaller and smaller simply moves work into the
+chain lemma.
 \end{proof}
 
 \begin{itemize}
-\item \textbf{The whole theorem is three lines of Lean.}  What the notes spread over four pages, the
-  formalization (\texttt{Conway.runge}) writes as
+\item \textbf{The hypothesis on $E$ cannot be weakened.}  Let $K := \{z : |z| = 1\}$ be the unit
+  circle and take $E := \varnothing$ with no pole at $\infty$ allowed: the only functions then
+  available are the polynomials.  If $\frac1z$ were the uniform limit on $K$ of polynomials $p_n$, then
+  integrating term by term along $|z| = 1$ and using the standard estimate,
+  \[
+  \begin{aligned}
+    \left| \int_{|z| = 1} \frac{dz}{z} \right|
+    \leq \left| \int_{|z| = 1} p_n(z)\, dz \right| + 2\pi \sup_{K} \left| \frac1z - p_n(z) \right|
+    = 0 + 2\pi \sup_{K} \left| \frac1z - p_n(z) \right| \longrightarrow 0 ,
+  \end{aligned}
+  \]
+  because $\int_{|z| = 1} p_n(z)\, dz = 0$ for every polynomial by Cauchy's theorem, whereas
+  $\int_{|z| = 1} \frac{dz}{z} = 2\pi i$.  The complement $\mathbb{C}_{\infty} - K$ here has
+  \emph{two} components, $\{|z| < 1\}$ and $\{|z| > 1\} \cup \{\infty\}$, and $E = \varnothing$ meets
+  neither: the hole $\{|z| < 1\}$ is exactly what makes the approximation impossible.  The same
+  argument with a closed annulus in place of a circle shows that the inner pole $\{a\}$ cannot be
+  omitted from the Laurent case above.
+\item \textbf{The whole theorem is three lines of Lean.}  What the proof above spreads over several
+  pages, the formalization (\texttt{Conway.runge}) writes as
   \texttt{Approximable.trans} (Lemma 1) applied to \texttt{weakRunge}, and
   \texttt{Algebra.adjoin\_le} applied to
   \texttt{approximable\_invSub\_of\_meetsComponents} (the chain lemma).  Nothing is lost by this
@@ -558,7 +721,7 @@ into the theorem for arbitrary $f$.
   whether a polynomial part is allowed.  This is a deliberate refusal to work on $\mathbb{C}_{\infty}$:
   poles at $\infty$ become the extra generator $\zeta : z \mapsto z$ rather than points of a
   compactified space, so no topology on $\mathbb{C}_{\infty}$, and in particular no winding numbers,
-  are needed.  The two cases in the proof above correspond to the two sides of
+  are needed.  The two cases in step (3) of the proof correspond to the two sides of
   \texttt{MeetsComponents}, and \texttt{RatAlgOn E atInfinity K} is the algebra
   $\mathbb{C}_{E \cup \{\infty \text{ if atInfinity}\}}(z)|_K$.
 \item \textbf{Functions on $K$ versus functions on $\mathbb{C}$.}  Everything proved so far lives in
@@ -571,11 +734,6 @@ into the theorem for arbitrary $f$.
   \texttt{atInfinity}, by $z \mapsto z$ (\texttt{exists\_ratFun\_of\_mem\_RatAlgOn}).  Its proof is a
   one-line $\texttt{adjoin}$-computation, which is a mild relief: the fact that ``a rational function
   on $K$ is a rational function'' is not completely formal, since denominators may vanish off $K$.
-\item \textbf{Why the component condition cannot be dropped.}  Take $K$ to be the unit circle and
-  $E = \varnothing$ with no pole at $\infty$: then the only functions approximable on $K$ are the
-  polynomials, and $\frac{1}{2\pi i} \int_{|z| = 1} \frac{dz}{z} = 1$ while every polynomial has
-  integral $0$.  So the condition is exactly what makes the case of a ``hole'' in $K$ fail, which is
-  what the intuition of the lecturer's gloss predicts.
 \end{itemize}
 
 \medskip
@@ -599,20 +757,55 @@ an exhaustion of $G$ by compact sets which does not create new holes.
 \noindent\emph{Lemma (Compact Exhaustion Lemma).}  \emph{Let $G \subset \mathbb{C}$ be open.  There is
 a sequence $\{K_n\}_{n \geq 1}$ of compact subsets of $G$ such that
 \begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
-\item $G = \bigcup_{n} K_n$, in fact $G = \bigcup_n \operatorname{int} K_n$;
-\item $K_n \subset \operatorname{int} K_{n + 1}$ for each $n$;
-\item every component of $\mathbb{C}_{\infty} - K_n$ contains a component of $\mathbb{C}_{\infty} - G$.
+\item $G = \bigcup_{n} K_n$ --- in fact $G = \bigcup_n \operatorname{int} K_n$, an open covering;
+\item $K_n \subset \operatorname{int} K_{n + 1}$ for each $n$ (strictly increasing);
+\item every component of $\mathbb{C}_{\infty} - K_n$ contains a component of $\mathbb{C}_{\infty} - G$
+  (no extra holes).
 \end{enumerate}
 One may take $K_n := \overline{B}(0; n) \cap \{z \in \mathbb{C} : d(z, \mathbb{C} - G) \geq 1/n\}$.}
 
+Before proving this, note what (iii) is saying and why (i) and (ii) alone are not enough.  Each
+bounded component of $\mathbb{C}_{\infty} - K_n$ is a hole of $K_n$ and each bounded component of
+$\mathbb{C}_{\infty} - G$ is a hole of $G$; the unbounded component of $\mathbb{C}_{\infty} - K_n$
+always contains the unbounded component of $\mathbb{C}_{\infty} - G$ (the one through $\infty$),
+because $K_n$ is bounded.  So (iii) says: \emph{$K_n$ may not have holes other than the holes of $G$},
+and each of its holes must be ``centred on'' a hole of $G$.  This is exactly the hypothesis of
+Runge's theorem, and it is what must be arranged before approximation on $G$ can be assembled from
+approximation on the $K_n$.
+
+\medskip
+\noindent\emph{Examples.}  For $G = B(a; R)$ the sets $K_n := \overline{B}\left(a; R - \frac{R}{n}\right)$
+are a compact exhaustion, and for $G = \operatorname{ann}(a; R_1, R_2)$, with $\{a_n\} \downarrow R_1$
+and $\{b_n\} \uparrow R_2$ strictly monotone sequences in $(R_1, R_2)$, the closed annuli $K_n := \{z
+: a_n \leq |z - a| \leq b_n\}$ are one.  Both satisfy (iii), because the complements are connected in
+the first case and have exactly two components in the second, containing $a$ and $\infty$.
+
+An exhaustion that fails (iii) is easy to write down: for $G = B(0; 1)$,
+\[
+\begin{aligned}
+  K_n := \overline{B}\left(0; \frac12 - \frac{1}{2n}\right) \cup
+  \left\{ z : \frac14 + \frac{1}{4n} \leq |z| \leq 1 - \frac{1}{2n} \right\}
+  && \just{a disc together with an annulus}
+\end{aligned}
+\]
+satisfies (i) and (ii) --- the two pieces grow and together fill the disc --- but $K_1$ and $K_2$ have
+\emph{extra holes} (the annular region between the disc and the annulus is a bounded complementary
+component containing no hole of $G$, since $G$ has none).  Runge's theorem is applicable to $G$ but not
+to such a $K_n$, so an argument that passes to the limit through this exhaustion cannot even start.
+Similarly, if $G$ is a disc with two round holes removed, an exhaustion satisfying (iii) must have its
+$K_n$ hug both holes: each complementary component of $K_n$ must contain one of the two holes, or both
+of them together --- $K_n$ may develop a peanut-shaped hole swallowing both, but it may not develop a
+hole in empty air, and it may not ``fill in'' one of the holes of $G$ either, since $K_n \subseteq G$.
+
 \begin{proof}
-We follow the lecturer's proof; \texttt{Conway.exh} is the displayed formula (with $n + 1$ and
-$1 / (n + 2)$ in place of $n$ and $1 / n$, so that $n$ may start at $0$).
+We take $K_n := \overline{B}(0;n) \cap \{z : d(z, \mathbb{C} - G) \geq 1 / n\}$; \texttt{Conway.exh}
+is this formula with $n + 1$ and $1 / (n + 2)$ in place of $n$ and $1 / n$, so that the index may start
+at $0$.
 \begin{itemize}
-\item Each $K_n$ is compact: it is the intersection of $\overline{B}(0;n)$ with the complement of the
-  open set $\bigcup_{v \notin G} B(v; 1 / n)$ (\texttt{isClosed\_withinComplement}), hence closed, and
-  bounded (\texttt{isCompact\_exh}).  Also $K_n \subseteq G$ because a point of $K_n$ is at distance
-  $\geq 1/n > 0$ from $\mathbb{C} - G$.
+\item Each $K_n$ is compact and contained in $G$: it is the intersection of $\overline{B}(0;n)$ with
+  the complement of the open set $\bigcup_{v \notin G} B(v; 1 / n)$ (\texttt{isClosed\_withinComplement}),
+  hence closed and bounded (\texttt{isCompact\_exh}), and a point of $K_n$ is at distance $\geq 1/n > 0$
+  from $\mathbb{C} - G$.
 \item (i) and (ii): $z \in G$ has $d(z, \mathbb{C} - G) > 0$, so $z \in K_n$ for large $n$; and
   $K_n \subseteq B(0; n + 1) \cap \{z : d(z, \mathbb{C} - G) > 1 / (n + 1)\} \subseteq \operatorname{int} K_{n+1}$,
   the estimate being $\frac{1}{n+1} < \frac1n$ with room to spare
@@ -621,40 +814,43 @@ $1 / (n + 2)$ in place of $n$ and $1 / n$, so that $n$ may start at $0$).
   the open covering $\bigcup_n \operatorname{int} K_n$.
 \item (iii), the ``no extra holes'' part, is the only real point.  Let $C$ be a component of
   $\mathbb{C}_{\infty} - K_n$.  If $C$ is the unbounded component it contains
-  $\mathbb{C}_{\infty} - \overline{B}(0;n)$, which is connected and meets the component of $\mathbb{C}_{\infty} - G$
-  that contains $\infty$.  Otherwise $C$ is a bounded component: pick $z \in C$.  As $z \notin K_n$,
-  there is $v \notin G$ with $|z - v| < 1 / n$, and then the whole ball $B(v; 1/n)$ consists of points
-  at distance $< 1/n$ from $\mathbb{C} - G$, so $B(v; 1 / n) \subseteq \mathbb{C} - K_n$.  Since $B(v;1/n)$ is
-  connected and contains $z$, it lies in $C$; hence $v \in C$, and so the component of
-  $\mathbb{C}_{\infty} - G$ containing $v$ is a connected subset of $\mathbb{C}_{\infty} - K_n$ through $v$,
-  hence is contained in $C$ (\texttt{meetsComponents\_exh}).
+  $\mathbb{C}_{\infty} - \overline{B}(0;n)$, which is connected and meets the component of
+  $\mathbb{C}_{\infty} - G$ that contains $\infty$.  Otherwise $C$ is a bounded component: pick $z \in C$.
+  As $z \notin K_n$, there is $v \notin G$ with $|z - v| < 1 / n$, and then the whole ball $B(v; 1/n)$
+  consists of points at distance $< 1/n$ from $\mathbb{C} - G$, so $B(v; 1 / n) \subseteq \mathbb{C} -
+  K_n$.  Since $B(v;1/n)$ is connected and contains $z$, it lies in $C$; hence $v \in C$, and so the
+  component of $\mathbb{C}_{\infty} - G$ containing $v$ is a connected subset of $\mathbb{C}_{\infty} -
+  K_n$ through $v$, hence is contained in $C$ (\texttt{meetsComponents\_exh}).
 \end{itemize}
 \end{proof}
 
 \begin{itemize}
-\item Note what (iii) is used for, and how little of the shape of $K_n$ is used: it says the
-  component condition of Runge's theorem \emph{passes from $G$ to $K_n$}.  In the formalization this
-  is the lemma \texttt{meetsComponents\_exh}, whose statement is exactly
+\item Note how little of the shape of $K_n$ is used in (iii): the point is that the ``collar''
+  $\bigcup_{v \notin G} B(v; 1/n)$ that separates $K_n$ from $\mathbb{C} - G$ lies in
+  $\mathbb{C} - K_n$, so that a point of $\mathbb{C} - K_n$ is joined to a point of $\mathbb{C} - G$ by
+  a whole ball.  In the formalization this is the lemma \texttt{meetsComponents\_exh}, whose statement
+  is exactly
   \[
   \begin{aligned}
     \texttt{MeetsComponents } G\ E \texttt{ atInfinity} \Longrightarrow
     \texttt{MeetsComponents (exh G n) } E \texttt{ atInfinity}
   \end{aligned}
   \]
-  and whose proof is the two-case argument above.  The only point where the specific form of $K_n$
-  enters is that the ``collar'' $\bigcup_{v \notin G} B(v; 1/n)$ is $\subseteq \mathbb{C} - K_n$, which
-  is what makes a ball around $v$ stay inside a component.
-\item The lecturer warns, with a picture of a $G$ with two holes, that an arbitrary exhaustion does not
-  have (iii): the sets $K_1, K_2$ of the first natural exhaustion may have \emph{extra holes}, and then
-  Runge's theorem is not applicable to them even though it is applicable to $G$.
+  and whose proof is the two-case argument above.  Read this way, (iii) is nothing but the assertion
+  that the pole-set condition of Runge's theorem \emph{passes from $G$ to $K_n$}.
 \end{itemize}
 
 \medskip
-\noindent\emph{Corollary (Runge's approximation on open sets, 1.14).}  \emph{Let $G \subset \mathbb{C}$
-be open and let $E \subseteq \mathbb{C}_{\infty} - G$ meet every component of $\mathbb{C}_{\infty} - G$.
-Then every $f : G \to \mathbb{C}$ holomorphic on $G$ is the limit, uniformly on compact subsets of $G$,
-of a sequence of rational functions whose poles lie only in $E$.  In particular (1.15), if
-$\mathbb{C}_{\infty} - G$ is connected, $f$ is a locally uniform limit of polynomials on $G$.}
+\noindent\emph{Corollary (Runge's approximation on open sets, VIII.1.14).}  \emph{Let $G \subset
+\mathbb{C}$ be open and let $E \subseteq \mathbb{C}_{\infty} - G$ meet every component of
+$\mathbb{C}_{\infty} - G$.  Then every $f : G \to \mathbb{C}$ holomorphic on $G$ is the limit, uniformly
+on compact subsets of $G$, of a sequence of rational functions whose poles lie only in $E$.  In other
+words, the subspace $R(G, E)$ of rational functions with poles in $E$ is dense in $H(G)$ with its
+topology of locally uniform convergence.}
+
+\medskip
+\noindent\emph{Corollary (VIII.1.15).}  \emph{If $G$ is open and $\mathbb{C}_{\infty} - G$ is
+connected, then every $f$ holomorphic on $G$ is a locally uniform limit of polynomials on $G$.}
 
 \begin{proof}
 Let $\{K_n\}$ be the compact exhaustion of $G$ and let $K \subset G$ be compact.  By (iii) the pole
@@ -668,7 +864,9 @@ $\varepsilon := \frac{1}{n}$ and yields a rational function $R_n$, with poles on
 \]
 By (i) and (ii), $K \subseteq \operatorname{int} K_N \subseteq K_n$ for all $n \geq N$, so
 $\sup_K |f - R_n| \leq \frac1n \to 0$.  As $K$ was an arbitrary compact subset of $G$, $R_n \to f$
-locally uniformly on $G$.
+locally uniformly on $G$.  For VIII.1.15 apply this with $E = \varnothing$ and a pole at $\infty$
+allowed: $\mathbb{C}_{\infty} - G$ connected implies the component condition, and the approximating
+rationals are then polynomials.
 \end{proof}
 
 \begin{itemize}
@@ -677,7 +875,7 @@ locally uniformly on $G$.
   rational functions, thanks to the lifting lemma) and it requires the component condition in the
   form \texttt{MeetsComponents G E atInfinity} together with the mild extra
   \texttt{atInfinity = true} or \texttt{$\neg$BoundedSet G.compl}.  The latter says: if a pole at $\infty$ is not
-  allowed then $\mathbb{C} - G$ must be unbounded.  It is automatic in the lecturer's formulation ---
+  allowed then $\mathbb{C} - G$ must be unbounded.  It is automatic in the formulation above ---
   where ``$E \subseteq \mathbb{C}_{\infty} - G$ meets every component'' already forces the component of
   $\infty$ to be met, and $\infty \notin E$ then gives a \emph{finite} point of $E$ in it, so that
   $\mathbb{C} - G$ is unbounded --- but in the sphere-free version it has to be stated, because
@@ -691,186 +889,340 @@ locally uniformly on $G$.
   corollary above with $E = \varnothing$ and \texttt{atInfinity := true}.
 \end{itemize}
 
+\medskip
+\noindent\textbf{Why this is the form that gets used.}  Approximation on open sets is what turns Runge
+into a tool about the \emph{existence} of holomorphic functions, and it is one of the equivalences in
+the characterization of simply connected planar domains: for a connected open set $G \subseteq
+\mathbb{C}$, the following are equivalent: (a) $\mathbb{C}_{\infty} - G$ is connected; (b) every
+function holomorphic on $G$ is a locally uniform limit of polynomials on $G$; and (c) $\int_\gamma
+f(z)\, dz = 0$ for every holomorphic $f$ on $G$ and every closed piecewise smooth curve $\gamma$ in
+$G$.  Indeed (a) $\Rightarrow$ (b) is VIII.1.15; for (b) $\Rightarrow$ (c) approximate $f$ uniformly on
+a neighbourhood of the trace of $\gamma$ by polynomials and use Cauchy's theorem for polynomials,
+$\int_\gamma p(z)\, dz = 0$, passing to the limit by the standard estimate; and (c) $\Rightarrow$ (a)
+is the winding number argument.  Taking $f(z) = \frac{1}{z - w}$ in (c) gives $n(\gamma; w) = 0$ for
+$w \notin G$, so (c) also says that every closed curve in $G$ is null-homotopic in $G$.  Thus the
+polynomial approximation of (b) --- a theorem about \emph{functions} --- is equivalent to a property of
+the \emph{domain}; this is the first of a long list of ``analytic properties characterize topology''
+results, and Runge's theorem is the analytic half of the equivalence.
+
 \section{Mittag Leffler's Theorem}
 \label{sec:mittag}
-Runge's theorem is an \emph{approximation} theorem: it says that holomorphic functions are built out
-of rational ones.  Mittag-Leffler's theorem is an \emph{existence} theorem, and it is the reason
-Runge's theorem is useful rather than merely pretty: it says that one can \emph{manufacture} a
-meromorphic function with any prescribed singular behaviour, as long as the poles do not accumulate.
-Concretely, the local model of a pole is given by the principal part of its Laurent expansion, so what
-one prescribes is a polynomial in $\frac1{z - p}$ at each point of a discrete set $P$; the theorem says
+Runge's theorem is an \emph{approximation} theorem: it says that holomorphic functions are built out of
+rational ones.  Mittag-Leffler's theorem is an \emph{existence} theorem, and it is the reason Runge's
+theorem is useful rather than merely pretty: it says that one can \emph{manufacture} a meromorphic
+function with any prescribed singular behaviour, as long as the poles do not accumulate.  Concretely,
+the local model of a pole is given by the principal part of its Laurent expansion, so what one
+prescribes is a polynomial in $\frac1{z - p}$ at each point of a discrete set $P$; the theorem says
 these local pieces can be glued into one global meromorphic function, up to adding a holomorphic
 function.  This is the \emph{Additive Cousin Problem}, and the gluing is done with the compact
 exhaustion and Runge's theorem, exactly as in section~\ref{sec:rungeopen}.
 
-\subsection{The Additive Cousin Problem}
-\label{sec:cousin}
-The data of the problem (lecture 16 p.2) are:
-\begin{itemize}[leftmargin=*]
-\item an open set $G \subseteq \mathbb{C}_{\infty}$ (we may reduce to $G \subseteq \mathbb{C}$);
-\item a closed subset $P \subset G$ with \emph{no limit point in $G$} --- the pole set;
-\item for each $p \in P$, a polynomial $f_p \in \mathbb{C}[z]$ \emph{with no constant term}.
-\end{itemize}
-The question is whether there is a meromorphic function $f$ on $G$ such that
+\subsection{What a meromorphic function is}
+\label{sec:meromorphic}
+Before stating the problem it is worth being careful about the category in which the answer is supposed
+to live, because the naive definition is not good enough for the operations one wants to perform.  The
+definition one learns first is: $f$ is meromorphic on $G$ if it is holomorphic on $G$ except at
+isolated points, which are poles; equivalently $f$ extends continuously to a map $G \to
+\mathbb{C}_{\infty}$.  For \emph{talking about one function at a time} this is perfectly adequate.  For
+doing algebra it is not: pointwise arithmetic in $\mathbb{C}_{\infty}$ is meaningless, since neither
+$0 \cdot \infty$ nor $\infty - \infty$ is defined, and the indeterminacy is not a technicality.  At $z =
+0$ the three products
 \[
 \begin{aligned}
-  & \text{$f$ is holomorphic on } G - P, \text{ and} \\
-  & \text{for each } p \in P, \quad f(z) - f_p\!\left(\tfrac{1}{z - p}\right)
-  \text{ is holomorphic on a neighbourhood of } p
+  z^2 \cdot \frac1z, \qquad z \cdot \frac1z, \qquad z \cdot \frac{1}{z^2}
+  && \just{pointwise at $0$ this is always $0 \cdot \infty$}
 \end{aligned}
 \]
-(with the evident modification at $\infty$: interpret $\frac{1}{z - \infty}$ as $z$, so that
-$f_\infty$ contributes a polynomial).
-In other words: the principal part of $f$ at $p$ should be the prescribed
-$f_p\left(\frac{1}{z - p}\right) = \sum_j \frac{c_j}{(z - p)^j}$.
-The \emph{uniqueness} question is immediate and will be useful later: two solutions differ by a
-function holomorphic on all of $G$, because their difference has trivial principal part at every $p$,
-hence no poles (\texttt{sub\_cousinSolution}).
+are the three different meromorphic functions $z$, $1$ and $\frac1z$, and likewise the three differences
+\[
+\begin{aligned}
+  \frac{1}{z^2} - \frac1z, \qquad \left(\frac1z + 1\right) - \frac1z, \qquad \frac1z - \frac1z
+  && \just{pointwise at $0$ this is always $\infty - \infty$}
+\end{aligned}
+\]
+are $\frac{1 - z}{z^2}$, $1$ and $0$.  Any attempt to define $+$ and $\times$ on $\mathbb{C}_{\infty}$-
+valued pointwise values either has to assign an arbitrary value to $0 \cdot \infty$, which destroys the
+distributive law, or refuses to define it, which destroys the algebra.
+
+The standard repair is to stop evaluating at poles.  A \emph{meromorphic function} on $G$ is an
+equivalence class of data
+\[
+\begin{aligned}
+  \left\{(U_i, g_i, h_i)\right\}_{i \in I}
+  && \just{$U_i \subseteq G$ open, $g_i, h_i$ holomorphic on $U_i$}
+\end{aligned}
+\]
+where the $U_i$ cover $G$, no $h_i$ is identically zero on a component of $U_i$, and two such families
+are equivalent if $g_i h_j = g_j h_i$ as holomorphic functions on $U_i \cap U_j$ after shrinking, i.e.\
+if the fractions $\frac{g_i}{h_i}$ and $\frac{g_j}{h_j}$ agree where both make sense ---
+cross-multiplication, which never divides.  Addition and multiplication are
+defined by the usual formulas on representatives, and the compatibility condition is exactly what makes
+them independent of the choices: the meromorphic functions on a connected $G$ form a field $\mero(G)$
+containing the ring $H(G)$ of holomorphic functions.  The value of a meromorphic function at a point of
+$G$ is not part of the data --- only ``the fraction $\frac gh$ near that point'' is.  For $G$ a plane
+domain one can moreover take a \emph{single} pair $(g, h)$, so that $\mero(G)$ is the fraction field of
+the integral domain $H(G)$; that, however, needs a theorem (one has to produce $h$ with prescribed
+zeros, which is the multiplicative companion of the theorem we are about to prove).
+
+For the present purposes the following concrete form of the definition is all that is needed, and it is
+equivalent to it.  A meromorphic function is given by
+\begin{itemize}[leftmargin=*,nosep]
+\item a closed subset $P \subseteq G$ with \emph{no limit point in $G$} (the set of possible poles), and
+\item a function $f$ holomorphic on $G - P$ such that each $p \in P$ is either a removable singularity
+  or a pole of $f$.
+\end{itemize}
+Indeed, such an $f$ defines the fraction $\frac{g}{h}$ by taking $U_0 := G - P$, $g_0 := f$, $h_0 := 1$
+and, near a point $p \in P$ at which $f$ has a zero or pole of order $m \leq 0$,
+\[
+\begin{aligned}
+  g_p &:= (z - p)^{-m} f(z), \qquad h_p := (z - p)^{-m}
+  && \just{on a disc $U_p$ about $p$} ,
+\end{aligned}
+\]
+where $g_p$ extends holomorphically and non-vanishingly to $p$.  Conversely a fraction $\frac gh$ is
+holomorphic off the zero set of $h$ and has a pole at every zero of
+$h$ that is not cancelled by $g$; the zero set of a holomorphic function that is not identically zero on
+a component is discrete, which is why the pole set cannot accumulate inside $G$.  The \emph{principal
+part} of $f$ at $p$ is the polar half of the Laurent expansion,
+$\operatorname{PP}(f; p) := \sum_{n \geq 1} c_{-n} (z - p)^{-n}$; it is a polynomial in
+$\frac{1}{z - p}$ with no constant term, it is $0$ exactly when $f$ is holomorphic at $p$, and
+$f - \operatorname{PP}(f; p)$ is holomorphic at $p$.  Two meromorphic functions with the same principal
+parts at all points of $P$ therefore differ by a function holomorphic on all of $G$: that simple
+observation is the uniqueness half of the Cousin problem, and it is also what makes the theorem an
+existence statement about \emph{holomorphic} functions dressed up in polar clothing.
+
+\medskip
+\noindent\emph{Example.}  \emph{Every meromorphic function on the Riemann sphere is rational:
+$\mero(\mathbb{C}_{\infty}) = \mathbb{C}(z) = \operatorname{Frac}(\mathbb{C}[z])$.}
+
+\begin{proof}
+One inclusion is clear, and in both directions it is the partial fraction expansion: a rational function
+is meromorphic.  For the other, let $f \in \mero(\mathbb{C}_{\infty})$ and let $P$ be its pole set.  If
+$P$ were infinite it would have a limit point in the compact space $\mathbb{C}_{\infty}$; since
+$\frac1f$ is holomorphic near each point of $P$ and vanishes there, the identity theorem would force
+$\frac1f \equiv 0$, absurd.  So $P = \{a_1, \dots, a_k\}$ is finite, and after throwing away $\infty$
+from the list we may suppose the $a_j$ finite.  Subtract the principal parts:
+\[
+\begin{aligned}
+  h_j(z) := \sum_{j \leq i \leq -1} c_{i}(z - a_j)^{i}
+  && \just{the principal part of $f$ at $a_j$} .
+\end{aligned}
+\]
+At $\infty$ one argues in the local coordinate $w = \frac1z$: the principal part of $f\left(\frac1w\right)$
+at $w = 0$ is $g(w) := \sum_{i = 1}^{k_{\infty}} c_{\infty, -i} w^{i}$, so
+$g\left(\frac1z\right) = \sum_i c_{\infty, -i} z^{-i}$ is a \emph{polynomial in $z$ with no constant
+term}, and it is exactly the polar part of $f$ at $\infty$.  Then
+\[
+\begin{aligned}
+  f(z) - \left(h_1(z) + \cdots + h_k(z) + g\left(\tfrac1z\right)\right)
+  && \just{is meromorphic on $\mathbb{C}_{\infty}$ with no pole}
+\end{aligned}
+\]
+is holomorphic on the compact sphere, hence bounded, hence constant by Liouville's theorem.  So $f$ is
+that constant plus finitely many principal parts: a rational function.
+\end{proof}
+
+\noindent This computation is the prototype of everything in this section, and it shows what the
+theorem has to say: a meromorphic function on $\mathbb{C}_{\infty}$ is classified by its principal
+parts, and every assignment of principal parts at a finite set of points is realized, because the
+freedom that is left over --- adding a function holomorphic on all of $\mathbb{C}_{\infty}$ --- is as
+small as possible.  On $\mathbb{C}$ there are far more holomorphic functions, so subtracting the
+principal parts leaves something uncontrollable; Mittag-Leffler's theorem says that one can still
+arrange the answer, by choosing the corrections cleverly, and Runge's theorem is the tool that does the
+choosing.
 
 \begin{itemize}
-\item \textbf{The pole set.}  ``Closed with no limit point in $G$'' is formalized not as a topological
-  statement about the closure of $P$ but in the local form that the proof actually uses,
+\item The formalization (\texttt{Conway/\allowbreak Cousin.lean}) never defines meromorphic functions at
+  all, and the discussion above is the reason: a \emph{solution} of the Cousin problem is an honest
+  function $f: \mathbb{C} \to \mathbb{C}$, required to be holomorphic off $P$ and to have the
+  prescribed difference from each principal part near the poles (\texttt{Conway.IsCousinSolution}).
+  This is exactly the concrete form of the definition, and it is the price of not carrying
+  $\mathbb{C}_{\infty}$-valued maps around --- a cheap one, since the arithmetic of meromorphic
+  functions is never used, only the location of the singularities.
+\item ``Closed with no limit point in $G$'' is formalized not as a statement about the closure of $P$
+  but in the local form that the proof actually uses,
   \[
   \begin{aligned}
     \texttt{NoAccumulationIn } P\ G :\iff \forall z \in G, \exists \delta > 0, \;
     B(z;\delta) \cap P \subseteq \{z\}
-    \;\just{\texttt{NoAccumulationIn}},
+    \;\just{\texttt{NoAccumulationIn}} ,
   \end{aligned}
   \]
-  and from it one proves the two consequences that the lecture uses without comment: $P$ meets every
-  compact subset of $G$ in a \emph{finite} set (\texttt{NoAccumulationIn.inter\_isFinite}, by compactness
-  from the covering by the balls above), and $P$ is at most countable
-  (\texttt{NoAccumulationIn.countable}, the lecturer's ``since $G$ is second countable'').
-\item \textbf{Principal parts.}  A principal part at $p$ is formalized as a polynomial evaluated at
-  $\frac{1}{z - p}$,
-  \[
-  \begin{aligned}
-    (\texttt{pp p}).\texttt{eval}\left(\tfrac{1}{z - p}\right)
-    = \sum_j c_j \left(\tfrac{1}{z - p}\right)^{j}
-    \qquad \just{\texttt{principalPart pp p}},
-  \end{aligned}
-  \]
-  which is a rational function whose only pole is $p$, as the notes require (lecture 16 p.1).  The
-  hypothesis ``$f_p$ has no constant term'' is \emph{dropped} in the formalization: a constant is
-  holomorphic at $p$, so it can be absorbed into the ``$\;f - \text{pp}_p$ is holomorphic'' condition
-  without changing the problem, and not having to state it saves a hypothesis in every lemma.
-  The pole at $\infty$ is again avoided rather than formalized: pole sets live in $\mathbb{C}$ and a
-  pole at $\infty$ would be the ``polynomial part'' that \texttt{atInfinity} already keeps track of.
-  Consequently the formalization never defines meromorphic functions at all: a \emph{solution} of the
-  Cousin problem is an honest function $f: \mathbb{C} \to \mathbb{C}$, required to be holomorphic off
-  $P$ and to have the prescribed difference from each principal part near the poles
-  (\texttt{Conway.IsCousinSolution}).  This is the price of not carrying $\mathbb{C}_{\infty}$-valued
-  maps around, and it is a cheap one: it costs nothing in the statement and it makes clear that the
-  theorem is really a statement about \emph{holomorphic} functions and their singular parts.
+  and from it one proves the two consequences that the problem statement needs: $P$ meets every compact
+  subset of $G$ in a \emph{finite} set (\texttt{NoAccumulationIn.inter\_isFinite}, by compactness from
+  the covering by the balls above), and $P$ is at most countable
+  (\texttt{NoAccumulationIn.countable}), because a second countable space contains at most countably
+  many pairwise disjoint open sets and each $p \in P$ can be isolated by such a ball.
 \end{itemize}
 
-\subsection{The cases that need no approximation}
-\label{sec:cousineasy}
-Before the general theorem, the notes isolate the cases in which the answer is a finite sum.  These
-are not just warm-ups: the general proof applies them at every step of the exhaustion.
+\subsection{The Additive Cousin Problem}
+\label{sec:cousin}
+Let $G$ be a Riemann surface --- for us an open set of $\mathbb{C}$, or of $\mathbb{C}_{\infty}$ --- let
+$P \subseteq G$ be a closed subset with no limit point in $G$, and for each $p \in P$ let $f_p \in
+\mathbb{C}[z]$ be a polynomial with no constant term.  The \emph{Additive Cousin Problem} for this data
+asks:
+
+\begin{quote}
+Is there a meromorphic function $f$ on $G$ such that $f$ is holomorphic on $G - P$ and, for each $p \in
+P$,
+\[
+\begin{aligned}
+  f(z) - f_p\left(\tfrac{1}{z - p}\right) && \text{is holomorphic on a neighbourhood of } p \quad (p
+  \neq \infty),
+\end{aligned}
+\]
+with the evident modification at $\infty$, where $\frac{1}{z - \infty}$ is to be interpreted as $z$, so
+that $f_\infty$ contributes a polynomial?
+\end{quote}
+In other words: the principal part of $f$ at $p$ should be exactly the prescribed
+$f_p\left(\frac{1}{z - p}\right) = \sum_j \frac{c_j}{(z - p)^j}$, and $f$ should have no other
+singularities.  In the notation of Conway's book, with $P = \{a_k\}$ enumerated and
+$S_k(z) := \sum_{j = 1}^{m_k} \frac{A_{jk}}{(z - a_k)^j}$ an arbitrary finite principal part, the
+question is whether there is a meromorphic $f$ whose poles are exactly the points $a_k$ and whose
+singular part at $a_k$ is $S_k$.  The \emph{uniqueness} question is immediate and has been used
+already: if $f$ is one solution then every other solution is of the form $f + u$ with $u$ holomorphic on
+$G$, because the difference of two solutions has trivial principal part at every $p$, hence no poles
+(\texttt{sub\_cousinSolution}).  Since $G$ is second countable, $P$ is at most countable, so the
+question is about countably many conditions.
+
+Two observations already settle a good deal, and they will be used at every step of the general proof.
 
 \medskip
-\noindent\emph{Proposition (finite pole set, lecture 16 p.2).}  \emph{If $P$ is finite, then
+\noindent\emph{Proposition (finite pole set).}  \emph{If $P$ is finite, then
 $f(z) := \sum_{p \in P} f_p\left(\frac{1}{z - p}\right)$ is a solution.  More generally, if
-$P_0 \subseteq P$ is finite and $f$ solves the problem for $P - P_0$, then
+$P_0 \subseteq P$ is finite and $f$ solves the problem for the data restricted to $P - P_0$, then
 $f + \sum_{p \in P_0} f_p\left(\frac{1}{z - p}\right)$ solves it for $P$.}
 
 \begin{proof}
-The finite sum \texttt{cousinSum s pp} is holomorphic away from its poles
-(\texttt{differentiableOn\_cousinSum}); near $q \in P_0$ the other summands are holomorphic, so
-subtracting the principal part at $q$ leaves a function holomorphic near $q$.  The ``more generally''
-part is the same computation with $P_0$ removed from $P$
-(\texttt{add\_finite\_cousinSolution}); the lecture's parenthetical \emph{``interpret
-$\frac{1}{z - \infty}$ as $z$''} is the case of a pole at $\infty$, which the formalization does not
-need.
+The finite sum is holomorphic away from its poles (\texttt{differentiableOn\_cousinSum}), and near
+$q \in P$ all the other summands are holomorphic, so subtracting the principal part at $q$ leaves a
+function holomorphic near $q$.  The ``more generally'' part is the same computation with the finitely
+many summands indexed by $P_0$ added to a solution for $P - P_0$
+(\texttt{add\_finite\_cousinSolution}); adding finitely many principal parts cannot move the singular
+part at a point that is not one of their poles.
 \end{proof}
 
 \medskip
-\noindent\emph{Corollary ($G$ compact, lecture 16 p.3).}  \emph{If $G$ is compact --- for instance
-$G = \mathbb{C}_{\infty}$ --- then every Additive Cousin Problem on $G$ has a solution.}
+\noindent\emph{Corollary ($G$ compact).}  \emph{If $G$ is compact --- for instance $G =
+\mathbb{C}_{\infty}$ --- then every Additive Cousin Problem on $G$ has a solution.}
 
 \begin{proof}
-$P \subseteq G$ is contained in a compact subset of $G$ (namely $G$ itself), so
-$P$ is finite by \texttt{NoAccumulationIn.inter\_isFinite}, and the finite sum solves it
+$P \subseteq G$ is contained in a compact subset of $G$ (namely $G$ itself), so $P$ is finite by
+\texttt{NoAccumulationIn.inter\_isFinite}, and the finite sum solves it
 (\texttt{exists\_cousinSolution\_of\_isCompact}).
 \end{proof}
 
+\noindent The same compactness argument, run in the opposite direction, is the proof that every
+meromorphic function on $\mathbb{C}_{\infty}$ is rational, and it is worth noting where the hypothesis
+that $G$ be \emph{compact} is doing its work: the pole set of a putative solution is forced to be
+finite, and the only global holomorphic functions are constants.  Both of these fail for $G = \mathbb{C}$.
+
 \begin{itemize}
-\item This is the lecturer's one-line \emph{``Proof when $G = \mathbb{C}_{\infty}$: since
-  $\mathbb{C}_{\infty}$ is compact, the set $P$ must be finite and we are done''}, and it is the same
-  compactness argument that proves, on lecture 16 p.1, that every meromorphic function on
-  $\mathbb{C}_{\infty}$ is rational: subtract the finitely many principal parts, and what is left is
-  holomorphic on $\mathbb{C}_{\infty}$, hence constant by Liouville.
-\item The lecture continues with the corresponding global statements, which are worth recording as the
-  reason the theorem is stated at this level of generality: on a \emph{compact} Riemann surface of
-  genus $\geq 1$ there are Additive Cousin Problems with no solution, whereas on a
-  \emph{non-compact} Riemann surface $X$ every one of them has a solution --- because $X$ is Stein
-  (Behnke--Stein), because $H^1(X, \mathcal{O}) = 0$ (Cartan's Theorem B), and because the long exact
-  cohomology sequence of $0 \to \mathcal{O} \to \mathcal{M} \to \mathcal{M}/\mathcal{O} \to 0$ then
-  makes $H^0(X, \mathcal{M}) \to H^0(X, \mathcal{M}/\mathcal{O})$ surjective.  The Mittag-Leffler
-  theorem is the case $G \subseteq \mathbb{C}_{\infty}$ of that machinery, and Runge's theorem is the
-  elementary substitute for Cartan's Theorem B in one variable.
+\item \textbf{How far the theorem goes.}  The problem just stated is a special case of a problem on
+  Riemann surfaces, and the answer depends on the surface in a way that the computation above already
+  predicts.  On a \emph{compact} Riemann surface $X$ of genus $\geq 1$ there are Additive Cousin
+  Problems with no solution: a nonconstant meromorphic function $X \to \mathbb{C}_{\infty}$ is a
+  branched covering whose degree counts poles with multiplicity, so the data consisting of a single
+  simple pole --- which on $\mathbb{C}_{\infty}$ would be realized by a coordinate function --- cannot
+  be realized unless that degree is $1$, i.e.\ unless $X \cong \mathbb{C}_{\infty}$.  On a
+  \emph{non-compact} Riemann surface $X$, by contrast, every Additive Cousin Problem has a solution.
+  The conceptual reasons, in sequence, are: $X$ is a Stein manifold (Behnke--Stein); a Stein manifold
+  satisfies $H^1(X, \holo) = 0$ (Cartan's Theorem B); and the long exact cohomology sequence of the
+  short exact sequence of sheaves $0 \to \holo \to \mero \to \mero / \holo \to 0$ reads
+  \[
+  \begin{aligned}
+    0 \to H^0(X, \holo) \to H^0(X, \mero) \to H^0(X, \mero / \holo) \to H^1(X, \holo) \to \cdots ,
+  \end{aligned}
+  \]
+  where $H^0(X, \mero / \holo)$ is exactly the set of Cousin data (the sheaf $\mero / \holo$ is the
+  skyscraper sheaf of principal parts).  So $H^1(X, \holo) = 0$ says that every Cousin problem is
+  solvable.  Mittag-Leffler's theorem is the case $G \subseteq \mathbb{C}_{\infty}$ of that machinery,
+  and Runge's theorem is the elementary substitute for Cartan's Theorem B in one complex variable: the
+  approximation on compact sets \emph{is} the vanishing of $H^1(G, \holo)$, written down by hand.
 \end{itemize}
 
 \subsection{Mittag-Leffler's Theorem}
 \label{sec:mlthm}
-\emph{Theorem (Mittag-Leffler, 3.2).}  \emph{Let $G \subset \mathbb{C}_{\infty}$ be open, let $P \subset
-G$ be closed with no limit point in $G$, and for each $p \in P$ let $f_p \in \mathbb{C}[z]$ be a
-polynomial with no constant term.  Then there is a meromorphic function $f$ on $G$ which is
-holomorphic on $G - P$ and such that $f - f_p\left(\frac{1}{z - p}\right)$ is holomorphic on a
-neighbourhood of $p$, for each $p \in P$.}
+\emph{Theorem (Mittag-Leffler, VIII.3.2).}  \emph{Let $G \subset \mathbb{C}$ be open, let $P \subset G$
+be closed with no limit point in $G$, and for each $p \in P$ let $f_p \in \mathbb{C}[z]$ be a polynomial
+with no constant term.  Then there is a meromorphic function $f$ on $G$ which is holomorphic on $G - P$
+and such that $f - f_p\left(\frac{1}{z - p}\right)$ is holomorphic on a neighbourhood of $p$, for each
+$p \in P$.}
 
 \begin{proof}
-Without loss of generality $G \subseteq \mathbb{C}$ is an open set of the plane.  Apply the Compact
-Exhaustion Lemma to obtain compacts $K_n \subseteq G$ with (i) $G = \bigcup_n K_n$, (ii)
-$K_n \subset \operatorname{int} K_{n+1}$ and (iii) every component of $\mathbb{C}_{\infty} - K_n$
+We may suppose $G \subseteq \mathbb{C}$ is an open set of the plane: if $\infty \notin G$ there is
+nothing to do, and if $\infty \in G$ the change of coordinate $w = \frac1z$ carries $G$ biholomorphically
+to an open set of $\mathbb{C}$ containing $0$, carries a principal part $\frac{1}{z - p}$ at a finite
+$p$ to a polynomial in $\frac{1}{w - 1/p}$ (because
+$\frac{1}{z - p} = -\frac{1}{p^2 (w - 1/p)} - \frac1p$) and carries the polynomial $f_{\infty}(z)$ to a
+polynomial in $\frac1w$, so a solution for the transformed data pulls back to a solution for the
+original one.
+
+Apply the Compact Exhaustion Lemma to obtain compacts $K_n \subseteq G$ with (i) $G = \bigcup_n K_n$,
+(ii) $K_n \subset \operatorname{int} K_{n+1}$ and (iii) every component of $\mathbb{C}_{\infty} - K_n$
 contains a component of $\mathbb{C}_{\infty} - G$, and choose a pole set
 $E \subseteq \mathbb{C}_{\infty} - G$ meeting each component of $\mathbb{C}_{\infty} - G$ (e.g.\
 $E = \mathbb{C}_{\infty} - G$).
 \[
 \begin{aligned}
-  P_n &:= P \cap K_n && \text{is finite, because $P$ has no limit point in } G
+  P_n &:= P \cap K_n && \text{is finite, because } P \text{ has no limit point in } G
   && \just{\texttt{polesOn}} \\[3pt]
   F_n &:= \sum_{p \,\in\, P_n - P_{n - 1}} f_p\left(\tfrac{1}{z - p}\right)
   && \text{a finite sum, holomorphic off } P_n - P_{n-1}
   && \just{\texttt{cousinTerm}}
 \end{aligned}
 \]
-The poles of $F_n$ are \emph{new} ones: they lie in $K_n - K_{n - 1}$, hence outside $K_{n-1}$, so
-$F_n$ is holomorphic on the open set $U := G - (P_n - P_{n-1}) \supseteq K_{n-1}$.
+So $F_n$ is the total of the \emph{new} principal parts at the $n$-th stage: $P_n - P_{n-1}$ is the set
+of poles that have entered with $K_n$ and were not already there, and $F_n$ is $0$ if no pole is new.
+The poles of $F_n$ lie in $K_n - K_{n - 1}$, hence outside $K_{n-1}$, so $F_n$ is holomorphic on the
+open set $U := G - (P_n - P_{n-1}) \supseteq K_{n-1}$.
 By (iii) the set $E = \mathbb{C}_{\infty} - G \subseteq \mathbb{C}_{\infty} - U$ meets every component
-of $\mathbb{C}_{\infty} - K_{n-1}$, so Runge's theorem applies to $F_n$ on $K_{n - 1}$:
+of $\mathbb{C}_{\infty} - K_{n-1}$, so Runge's theorem applies to $F_n$ on $K_{n-1}$:
 \[
 \begin{aligned}
   & \exists R_n \text{ rational, with poles only in } E, \text{ such that} \\
   & \big|F_n(z) - R_n(z)\big| < \frac{1}{2^{n}} \quad \forall z \in K_{n-1}
-  \qquad \just{\texttt{runge'}, $\varepsilon := \texttt{cousinEps}\ n$}.
+  && \just{\texttt{runge'}, $\varepsilon := \texttt{cousinEps}\ n$} .
 \end{aligned}
 \]
-Since $E \subseteq \mathbb{C}_{\infty} - G$, each $R_n$ is holomorphic on $G$: \emph{the correction
-does not create singularities inside $G$}.  Now let $K \subseteq G$ be compact.  By (i) and (ii),
-$K \subseteq K_{n-1}$ for all $n \geq N$, so
+Here is the idea of the proof in one sentence: instead of adding the principal parts, which would give
+a divergent sum, one \emph{corrects} each new principal part by a rational function that is holomorphic
+inside $G$ and matches it closely on the part of $K_n$ already built.  The poles of the correction sit
+in $\mathbb{C}_{\infty} - G$, where we do not care what happens, so \emph{the correction creates no
+singularities inside $G$}, and by making the correction arbitrarily accurate on $K_{n-1}$ we make the
+sum of the errors converge.
+
+Now let $K \subseteq G$ be compact.  By (i) and (ii), $K \subseteq K_{n-1}$ for all $n \geq N$, so
 \[
 \begin{aligned}
   \sum_{n \geq N} \sup_{z \in K} \big|F_n(z) - R_n(z)\big|
   \;\leq\; \sum_{n \geq N} \frac{1}{2^{n}} < \infty
-  \qquad \just{the Weierstrass M-test}
+  && \just{the Weierstrass M-test}
 \end{aligned}
 \]
 and therefore $\sum_n \left(F_n - R_n\right)$ converges normally on $K$.  As $K$ was arbitrary,
 \[
 \begin{aligned}
   f(z) & := \sum_{n = 1}^{\infty} \left(F_n(z) - R_n(z)\right)
-  \quad \text{converges locally normally on } G - P, \ \text{so} \\
-  & f \text{ is holomorphic on } G - P
-  \qquad \just{Weierstrass' theorem}.
+  && \just{locally normally convergent on $G - P$} \\
+  & \text{so $f$ is holomorphic on } G - P
+  && \just{Weierstrass' convergence theorem} .
 \end{aligned}
 \]
-Finally, fix $p \in P$, say $p \in P_m - P_{m-1}$.  Then $p \notin P_n - P_{n-1}$ for $n \neq m$, i.e.\
-$F_n$ is holomorphic near $p$ for all $n \neq m$, and $F_m - f_p\left(\frac{1}{z - p}\right)$ is a
-finite sum of principal parts other than the one at $p$, hence holomorphic near $p$.  So
-$f - f_p\left(\frac{1}{z - p}\right)$ is a sum of functions holomorphic near $p$, locally uniformly
-convergent, hence holomorphic near $p$: $f$ is a solution.
+Finally, fix $p \in P$, say $p \in P_m - P_{m-1}$; such an $m$ is unique because the $K_n$ are
+increasing.  Then $p \notin P_n - P_{n-1}$ for $n \neq m$, i.e.\ $F_n$ is holomorphic near $p$ for all
+$n \neq m$, and $F_m - f_p\left(\frac{1}{z - p}\right)$ is a finite sum of principal parts other than
+the one at $p$, hence holomorphic near $p$.  So
+\[
+\begin{aligned}
+  f - f_p\left(\tfrac{1}{z - p}\right) =
+  \underbrace{\left(F_m - f_p\left(\tfrac{1}{z - p}\right)\right)}_{\text{holomorphic near } p}
+  + \sum_{n \neq m} \left(F_n - R_n\right)
+  && \just{locally uniformly convergent near $p$}
+\end{aligned}
+\]
+is holomorphic near $p$, by Weierstrass' theorem again.  Thus $f$ has the prescribed principal part at
+each $p \in P$ and no other singularities: it is a solution.
 \end{proof}
 
 \begin{itemize}
@@ -891,8 +1243,8 @@ convergent, hence holomorphic near $p$: $f$ is a solution.
   subset of $\bigcup_n K_n$.  Holomorphy of the sum is
   \texttt{SummableLocallyUniformlyOn.differentiableOn} --- Weierstrass' theorem.
 \item \textbf{The index $0$ and the term $F_0$.}  With $K_n$ indexed from $0$, the poles of $F_0$
-  need not avoid $K_0$ (there is no $K_{-1}$), so the Runge step is only available for $n > 0$ and the
-  formalization keeps $F_0$ \emph{in front} of the series:
+  need not avoid $K_0$ (there is no $K_{-1}$ on which to run the Runge step), so the formalization keeps
+  $F_0$ \emph{in front} of the series:
   $f = F_0 + \sum_{n} \left(F_{n + 1} - R_{n + 1}\right)$
   (\texttt{exists\_cousin\_R} produces $R_0 := 0$ and only claims the estimate for $0 < n$).  This
   changes nothing --- a single term does not affect convergence --- but it is the kind of off-by-one
@@ -900,45 +1252,114 @@ convergent, hence holomorphic near $p$: $f$ is a solution.
   with exactly this convention (\texttt{polesOn (n+1) $\backslash$ if n = 0 then empty else polesOn n}).
 \item \textbf{The local statement at a pole.}  The last paragraph of the proof is the only place where
   one has to be careful, because the series for $f$ does \emph{not} converge near $p$: exactly one
-  term is singular there.  The formalization states and proves the two facts separately: each pole
-  enters at a \emph{unique} step (\texttt{exists\_unique\_mem\_newPoles}, which uses that the $K_n$
-  are increasing), and the series with that one term's principal part removed converges locally
+  term is singular there.  What is needed, and what the formalization states and proves separately, is
+  that the series obtained by \emph{removing} that one term's principal part converges locally
   uniformly on \emph{open subsets of $G$}, not merely on $G - P$
-  (\texttt{summableLocallyUniformlyOn\_cousinDiffAt}).  Only then does Weierstrass' theorem apply on a
-  neighbourhood of $p$, and this is the content of the second half of
-  \texttt{IsCousinSolution}.
-\item \textbf{The ``more precise form'' for $G = \mathbb{C}$} (lecture 16 p.4).  The lecture also
-  proves, as a stepping stone, the classical statement: if $P = \{a_k\}$ has no limit point in
-  $\mathbb{C}$, then there are \emph{polynomials} $p_k$ such that
-  $\sum_k \left(f_k\left(\frac{1}{z - a_k}\right) - p_k(z)\right)$ converges locally normally on
-  $\mathbb{C} - \{a_k\}$.  The proof is the same idea with the Taylor polynomial of the $k$-th term at
-  $0$ in place of $R_k$: on $\overline{B}(0; |a_k| / 2)$ the power series of
-  $f_k\left(\frac{1}{z - a_k}\right)$ converges normally, so a Taylor partial sum approximates it
-  within $\frac{1}{2^k}$.  The formalization does not prove this version separately --- the general
-  argument with $K_n = \overline{B}(0; n)$ and $E = \{\infty\}$ gives it, and gives it for every open
-  set $G$ at the same time --- but it is the form in which Mittag-Leffler is usually quoted, and it is
-  the form used in the example below.
+  (\texttt{summableLocallyUniformlyOn\_cousinDiffAt}); the uniqueness of the index $m$ at which $p$
+  appears is \texttt{exists\_unique\_mem\_newPoles}.  Only then does Weierstrass' theorem apply on a
+  neighbourhood of $p$, and this is the content of the second half of \texttt{IsCousinSolution}.
 \end{itemize}
 
-\subsection{Digression: the expansion of \mbox{$\\pi \\cot \\pi z$}}
-\label{sec:herglotz}
-The standard application (lecture 16 p.5--7, Conway VIII.5.3) is worth working out, because it shows
-what Mittag-Leffler's theorem does and does not give, and because its formalization
-(\texttt{Conway/\allowbreak Herglotz.lean}) turned out to need more care than the lecture suggests.
+\subsection{The more precise form for \mbox{$G = \mathbb{C}$}}
+\label{sec:mlprecise}
+The classical statement of Mittag-Leffler's theorem, and the one that is actually used in practice,
+exhibits the solution as a series whose terms are corrected by their own Taylor polynomials rather than
+by Runge approximants on an exhaustion.  It is worth proving in full, because it is a completely
+explicit illustration of the argument above.
 
-Apply the theorem to $P = \mathbb{Z}$ and the principal part $\frac{1}{z - n}$ at $n \in \mathbb{Z}$:
-it asserts the existence of \emph{some} meromorphic function with those principal parts, and says
-nothing about which one.  The classical choice of corrections is $p_n(z) := -\frac1n$, i.e.\
-\emph{symmetric} sums
+\medskip
+\noindent\emph{Theorem (Mittag-Leffler for $G = \mathbb{C}$, more precise form).}  \emph{Let $P =
+\{a_k\}_{k \geq 0}$ be a finite or countable set of distinct points with no limit point in $\mathbb{C}$,
+and for each $k$ let $f_k \in \mathbb{C}[z]$ be a polynomial with no constant term.  Then there are
+polynomials $p_k \in \mathbb{C}[z]$ such that}
 \[
 \begin{aligned}
-  g(z) := \frac1z + \sum_{n \in \mathbb{Z} - \{0\}} \left(\frac{1}{z - n} + \frac1n\right)
-  = \lim_{N \to \infty} \sum_{n = -N}^{N} \left(\frac{1}{z - n} + \frac1n\right) \\
-  \qquad \just{\texttt{Conway.cotSeries}, \texttt{SummationFilter.symmetricIcc}}.
+  f(z) := \sum_{k = 0}^{\infty} \left(f_k\left(\tfrac{1}{z - a_k}\right) - p_k(z)\right)
+  && \just{converges locally normally on $\mathbb{C} - \{a_k\}$} ,
 \end{aligned}
 \]
-The point of the correction $\frac1n$ is the estimate that makes the M-test work: on
-$K \subseteq \overline{B}(0; r)$ and $|n| \geq r + 1$,
+\emph{so $f$ is holomorphic on $\mathbb{C} - \{a_k\}$ with possible poles at each $a_k$, with principal
+part $f_k\left(\frac{1}{z - a_k}\right)$: a solution of the Additive Cousin Problem for $G =
+\mathbb{C}$.}
+
+\begin{proof}
+If $0 \in \{a_k\}$, say $a_0 = 0$, do the construction for the remaining points and add the missing
+principal part $f_0\left(\frac1z\right)$ at the end; so assume $0 \notin \{a_k\}$.  If $P$ is finite
+there is nothing to prove (take $p_k := 0$), so assume $P$ countably infinite, which forces
+$\lim_{k \to \infty} a_k = \infty$, since otherwise a subsequence would converge to a finite limit
+point of $P$.
+
+For each $k$ the rational function $f_k\left(\frac{1}{z - a_k}\right)$ is holomorphic on all of
+$\mathbb{C}$ except for a possible pole at $a_k \neq 0$, so its power series at $0$,
+\[
+\begin{aligned}
+  f_k\left(\tfrac{1}{z - a_k}\right) = \sum_{j = 0}^{\infty} c_{k, j} z^{j}
+  && \just{radius of convergence $|a_k|$} ,
+\end{aligned}
+\]
+converges normally on the closed disc $K_k := \overline{B}\left(0; \frac{|a_k|}{2}\right)$.  Choose
+$n_k$ so large that the Taylor partial sum $p_k(z) := \sum_{j = 0}^{n_k} c_{k, j} z^{j}$ satisfies
+\[
+\begin{aligned}
+  \left| f_k\left(\tfrac{1}{z - a_k}\right) - p_k(z) \right| \leq \frac{1}{2^k}
+  \quad \forall z \in K_k
+  && \just{possible since $p_k \to$ the series uniformly on $K_k$} .
+\end{aligned}
+\]
+Now let $K \subseteq \mathbb{C}$ be compact.  Because $|a_k| \to \infty$, there is $N$ with
+$K \subseteq K_k$ for all $k \geq N$, and then
+\[
+\begin{aligned}
+  \sum_{k \geq N} \sup_{z \in K} \left| f_k\left(\tfrac{1}{z - a_k}\right) - p_k(z) \right|
+  \leq \sum_{k \geq N} \frac{1}{2^k} < \infty ,
+\end{aligned}
+\]
+so the tail of the series converges normally on $K$ by the M-test --- and it converges to a
+\emph{holomorphic} function on a neighbourhood of $K$, because for $k \geq N$ all the poles $a_k$ lie
+outside $K$.  As $K$ was arbitrary, $f$ is holomorphic on $\mathbb{C} - \{a_k\}$.  Finally, near a given
+$a_m$ the term $f_m\left(\frac{1}{z - a_m}\right) - p_m$ is the only singular summand, and the series
+obtained by deleting it converges normally near $a_m$ by what we just proved applied to
+$K \cup \{a_m\}$ with $K$ a small closed disc about $a_m$; so
+$f - f_m\left(\frac{1}{z - a_m}\right)$ is holomorphic near $a_m$, which is the required statement about
+principal parts.
+\end{proof}
+
+\begin{itemize}
+\item Both proofs are the same idea --- approximate the $n$-th singular piece by something holomorphic
+  on a larger and larger set so that the errors are summable --- and the formalization only proves the
+  general one, taking $K_n = \overline{B}(0; n)$ and $E = \{\infty\}$ in the theorem of
+  section~\ref{sec:mlthm}.  The advantage of the formulation above is that the corrections are
+  \emph{explicit}: $p_k$ is a Taylor polynomial, so the answer is a series one can compute with, which
+  is what the digression below needs.  The advantage of the exhaustion proof is that it works for every
+  open set $G$ at once, and for any prescribed pole set $E$, which is what makes it the form of the
+  theorem that interacts with Runge.
+\end{itemize}
+
+\subsection{Digression: the expansion of the cotangent}
+\label{sec:herglotz}
+The classical example that shows both the strength and the limitation of Mittag-Leffler's theorem is the
+partial fraction expansion of $\pi \cot(\pi z)$ (Conway VIII.5.3): it is worth working out in full,
+because the theorem produces \emph{a} function and the interesting question is which one.
+
+Prescribe a simple pole with residue $1$ at every integer and no other singularities: $P := \mathbb{Z}$
+with principal part $\frac{1}{z - n}$ at $n \in \mathbb{Z}$.  A function with these principal parts
+cannot be bounded, hence cannot be constant, so the freedom ``add a holomorphic function'' is not going
+to be killed by Liouville: the theorem yields \emph{some} solution and says nothing about which one.
+The computations below single out the natural symmetric choice of corrections, and the answer turns out
+to be $\pi \cot(\pi z)$ --- a function whose zeros, poles and residues are all known by heart, which is
+what makes the expansion useful.
+
+Write the solution as a limit of \emph{symmetric} sums, i.e.\ take the corrections to be $p_n(z) :=
+-\frac1n$, which has the effect of pairing the summands at $n$ and $-n$:
+\[
+\begin{aligned}
+  g(z) & := \frac1z + \sum_{n \in \mathbb{Z} - \{0\}} \left(\frac{1}{z - n} + \frac1n\right) \\
+       & = \lim_{N \to \infty} \sum_{n = -N}^{N} \left(\frac{1}{z - n} + \frac1n\right)
+       \qquad \just{\texttt{Conway.cotSeries}} ,
+\end{aligned}
+\]
+The correction $\frac1n$ is exactly what makes the series converge: on $K \subseteq \overline{B}(0; r)$
+and $|n| \geq r + 1$,
 \[
 \begin{aligned}
   \sup_{z \in K} \left|\frac{1}{z - n} + \frac1n\right|
@@ -947,61 +1368,109 @@ $K \subseteq \overline{B}(0; r)$ and $|n| \geq r + 1$,
   && \just{summable in $n$} ,
 \end{aligned}
 \]
-so the series converges normally on every compact subset of $\mathbb{C} - \mathbb{Z}$.
+so the M-test gives normal convergence on every compact subset of $\mathbb{C} - \mathbb{Z}$.  Without
+the corrections the terms would only be $O(n^{-1})$ and the series would not converge at all: $\sum_{n
+\in \mathbb{Z}} \frac{1}{z - n}$ is not a meaningful expression, since it is not absolutely convergent,
+so what is written above is genuinely a limit of symmetric partial sums and not a sum over
+$\mathbb{Z}$.  In the formalization this distinction has to be made explicit, because Mathlib's $\sum'$
+over $\mathbb{Z}$ means \emph{unconditional} summability, which fails here; the symmetric filter
+\texttt{SummationFilter.symmetricIcc} is used instead and every convergence statement is about it
+(\texttt{tendsto\_cotSymSum}).
 
-\begin{itemize}
-\item \textbf{Why the symmetric limit.}  The lecture notes that ``it would not make sense to write
-  $\pi \cot \pi z$ as $\sum_{n \in \mathbb{Z}} \frac{1}{z - n}$'': that series does not converge
-  absolutely (its terms are $O(n^{-1})$).  What is being written is a limit of symmetric partial sums,
-  and in the formalization this has to be said explicitly, since Mathlib's $\sum'$ over $\mathbb{Z}$ is
-  an \emph{unconditional} sum: the series of $\frac{1}{z - n} + \frac1n$ is not unconditionally
-  summable, only the symmetric limits are used, and each appeal to them is via
-  \texttt{SummationFilter.symmetricIcc} (\texttt{tendsto\_cotSymSum}).  The corrections $\frac1n$ are
-  exactly the price of turning a conditionally convergent expression into an unconditionally
-  convergent one: with them, the terms are $O(n^{-2})$.
-\item \textbf{The four properties} of $g$ are then proved by the M-test and nothing else: (a) $g$ is
-  holomorphic on $\mathbb{C} - \mathbb{Z}$; (b) $g$ has a simple pole with residue $1$ at each $n \in
-  \mathbb{Z}$, since $(z - n) \cdot \left(\frac{1}{z - n} + \frac1n\right) \to 1$ while the rest of the
-  series stays holomorphic; (c) $g$ is odd, the terms pairing as
-  $\left(\frac{1}{z - n} + \frac1n\right) + \left(\frac{1}{z + n} - \frac1n\right) = \frac{2z}{z^2 - n^2}$;
-  and (d) $g$ satisfies the duplication formula $2 g(2z) = g(z) + g\left(z + \frac12\right)$ --- for the
-  partial sums this is a rearrangement, and the error made by passing to the limit is
-  $2 \cdot \left(2z + 2N + 1\right)^{-1} = O(N^{-1}) \to 0$.
-\item \textbf{Herglotz' lemma} then identifies $g$: $h := g - \pi \cot(\pi z)$ is holomorphic on
-  $\mathbb{C} - \mathbb{Z}$, and at each $n \in \mathbb{Z}$ the two summands have the same principal
-  part, so $h$ extends holomorphically across $\mathbb{Z}$ (the removable singularity theorem);
-  moreover $h$ is entire, satisfies the same duplication formula, and is odd.  An entire solution of
-  $2 h(2z) = h(z) + h(z + \frac12)$ is constant --- the lecturer bounds the maximum modulus of $h$ on
-  the circle of radius $2R - 1$ by that on the circle of radius $R$ and lets $R \to \infty$ --- and
-  Liouville's theorem gives $h \equiv c$; evaluating at $z = \frac12$, where both $g$ and
-  $\pi \cot \pi z$ vanish, or comparing odd functions, forces $c = 0$:
+\medskip
+\noindent
+The four properties below are what one needs in order to recognize $g$, and each of them follows from
+the M-test and nothing deeper.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item\label{it:holo} $g$ is holomorphic on $\mathbb{C} - \mathbb{Z}$, by normal convergence.
+\item\label{it:res} $g$ has a simple pole with residue $1$ at each $n \in \mathbb{Z}$:
+  $(z - n) \cdot \left(\frac{1}{z - n} + \frac1n\right) \to 1$ while the rest of the series stays
+  holomorphic at $n$.
+\item\label{it:odd} $g$ is odd, because the terms pair as
+  $\left(\frac{1}{z - n} + \frac1n\right) + \left(\frac{1}{z + n} - \frac1n\right) = \frac{2z}{z^2 - n^2}$.
+\item\label{it:dup} $g$ satisfies the \emph{duplication formula}
   \[
   \begin{aligned}
-    \pi \cot \pi z = \frac1z + \sum_{n \neq 0} \left(\frac{1}{z - n} + \frac1n\right)
-    = \frac1z + \sum_{n > 0} \frac{2z}{z^2 - n^2}.
+    2 g(2z) = g(z) + g\left(z + \tfrac12\right)
+    && \just{\text{the ``$\pi \cot \pi z$'' equation}} .
   \end{aligned}
   \]
-  \emph{Deviation from the notes.}  The maximum-modulus step is the only analytic fact the proof needs
-  about $h$, and it is easy to overreach with it (the duplication formula alone does not compare
-  $\max_{|z| = 2R - 1} |h|$ with $\max_{|z| = R} |h|$ for a general $h$).  The formalization instead
-  uses only that the formula expresses $h(z)$ through $h(z / 2)$ and $h(z / 2 + \frac12)$, both closer
-  to the origin: a bound $C$ on $\overline{B}(0; R)$ propagates \emph{with the same constant} to
-  $\overline{B}(0; 2R - 1)$, the map $R \mapsto 2R - 1$ fixes $1$, and iterating from $R = 2$ over the
-  radii $2^n + 1$ makes $C$ global (\texttt{exists\_eq\_const\_of\_cot\_dup}).
-\item \textbf{A slip in the notes, caught by formalizing.}  Differentiating the expansion term by term
-  (legitimate, because the derived series $\sum (z - n)^{-2}$ also converges normally) gives
+  For the symmetric partial sums this is a rearrangement: the terms $\frac{2}{2z - n} =
+  \frac{1}{z - n / 2}$ of $2 g(2z)$ split, according to the parity of $n$, into the terms of $g(z)$ and
+  those of $g(z + \frac12)$; passing to the limit costs the boundary terms, which are
+  $2 \cdot \left(2z + 2N + 1\right)^{-1} = O(N^{-1}) \to 0$.
+\end{enumerate}
+
+\medskip
+\noindent\emph{Herglotz' lemma.}  \emph{$g(z) = \pi \cot(\pi z)$ for all $z \in \mathbb{C}$.}
+
+\begin{proof}
+Consider $h := g - \pi \cot(\pi z)$, which is holomorphic on $\mathbb{C} - \mathbb{Z}$.  At each $n \in
+\mathbb{Z}$ the two summands have the same principal part: $\sin(\pi z)$ has a simple zero at $n$, so
+$\pi \cot(\pi z) = \frac{\pi \cos(\pi z)}{\sin(\pi z)}$ has a simple pole there with residue $\frac{\pi
+\cos(\pi n)}{\pi \cos(\pi n)} = 1$.  So $h$ has a removable singularity at every $n \in \mathbb{Z}$ and
+is therefore \emph{entire}.
+It inherits from \ref{it:odd} and \ref{it:dup} the duplication formula $2 h(2z) = h(z) + h(z + \frac12)$
+and oddness.  Now an entire solution of that functional equation is constant: rewriting it as
+\[
+\begin{aligned}
+  h(z) = \tfrac12 h\left(\tfrac z2\right) + \tfrac12 h\left(\tfrac z2 + \tfrac12\right)
+  && \just{both arguments are closer to $0$ than $z$}
+\end{aligned}
+\]
+shows that a bound $C$ for $|h|$ on $\overline{B}(0; R)$ propagates \emph{with the same constant} to
+$\overline{B}(0; 2R - 1)$, since $\left|\frac z2\right|, \left|\frac z2 + \frac12\right| \leq R$
+whenever $|z| \leq 2R - 1$; the map $R \mapsto 2R - 1$ fixes $1$, and iterating from $R = 2$ over the
+radii $2^n + 1$ makes $C$ independent of $R$ (\texttt{exists\_eq\_const\_of\_cot\_dup}).  Liouville's
+theorem gives $h \equiv c$, and comparing odd functions --- or evaluating at $z = \frac12$, where $g(z)
+= \pi\cot\pi z = 0$ --- forces $c = 0$.  In the form in which the expansion is usually quoted,
+\[
+\begin{aligned}
+  \pi \cot \pi z = \frac1z + \sum_{n \neq 0} \left(\frac{1}{z - n} + \frac1n\right)
+  = \frac1z + \sum_{n > 0} \frac{2z}{z^2 - n^2} .
+\end{aligned}
+\]
+\end{proof}
+
+\begin{itemize}
+\item \textbf{The maximum-modulus step is the only place where analysis enters}, and it is easy to
+  overreach with it: the duplication formula alone does not compare $\max_{|z| = 2R - 1} |h|$ with
+  $\max_{|z| = R} |h|$ for a general entire $h$.  What is used is the specific \emph{direction} of the
+  formula --- it expresses the unknown value $h(z)$ through values at smaller arguments, never the other
+  way round --- which is exactly how the formalization states it.  The same lemma is what replaces the
+  estimate ``$\cot$ is bounded on the boundaries of the squares $|\operatorname{Re} z|, |\operatorname{Im}
+  z| = N + \frac12$'' by which the expansion is usually proved with residues: the duplication formula is
+  the shadow, on the level of poles and residues, of the double-angle identity for $\cot$.
+\item \textbf{Differentiating the expansion} is legitimate term by term, because the derived series
+  $\sum_n (z - n)^{-2}$ converges normally on compact subsets of $\mathbb{C} - \mathbb{Z}$ (locally it
+  is dominated by $\sum |n|^{-2}$), and it gives the companion expansion
   \[
   \begin{aligned}
     \frac{\pi^2}{\sin^2 \pi z} = \sum_{n \in \mathbb{Z}} \frac{1}{(z - n)^2}
-    && \just{\texttt{Conway.pi\_sq\_div\_sin\_sq}},
+    && \just{\texttt{Conway.pi\_sq\_div\_sin\_sq}} ,
   \end{aligned}
   \]
-  whereas the lecture writes $\sum_{n \in \mathbb{Z}} \frac{1}{z^2 - n^2}$, which is the derivative of
-  nothing: that sum equals $\pi \cot(\pi z) / z$, and in particular it vanishes at $z = \frac12$ where
-  $\pi^2 / \sin^2 \pi z = \pi^2$.  The mistake is a plausible one, because
-  $\frac{1}{z - n} + \frac{1}{z + n} = \frac{2z}{z^2 - n^2}$ \emph{is} the correct pairing for
-  $\pi \cot \pi z$; differentiating that pairing gives
-  $-\frac{2(z^2 + n^2)}{(z^2 - n^2)^2}$, which is the same as $\frac{1}{(z-n)^2} + \frac{1}{(z+n)^2}$.
+  The same identity has a second proof, which uses neither the M-test nor Herglotz' lemma: both sides
+  have a double pole at every integer, with the same principal part $\frac{1}{(z - n)^2}$, and both are
+  $1$-periodic, so their difference is entire; it is bounded, because on a fundamental strip it is
+  continuous up to the boundary and both sides tend to $0$ as $|\operatorname{Im} z| \to \infty$; it is
+  therefore constant by Liouville's theorem, and comparing the Taylor expansions at $z = 0$ shows that
+  the constant is $0$.  The formalization takes the first route (\texttt{deriv\_cotSeries}, then
+  \texttt{Conway.pi\_sq\_div\_sin\_sq}), because the needed convergence estimates are already available
+  at that point.  Subtracting $\frac{1}{z^2}$ from both sides and letting $z \to 0$, using $\lim_{z \to
+  0} \left(\frac{\pi^2}{\sin^2 \pi z} - \frac{1}{z^2}\right) = \frac{\pi^2}{3}$, recovers $\sum_{n \geq
+  1} \frac{1}{n^2} = \frac{\pi^2}{6}$: the classical payoff of the expansion.
+\item \textbf{A tempting slip}, worth spelling out because it is so easy to make.  The pairing
+  $\frac{1}{z - n} + \frac{1}{z + n} = \frac{2z}{z^2 - n^2}$ is correct and is what makes $\pi \cot \pi
+  z$ look like a sum over $\{z^2 - n^2\}$; differentiating \emph{that} expression with respect to $z$
+  gives $-\frac{2 (z^2 + n^2)}{(z^2 - n^2)^2}$, which is indeed
+  $-\left(\frac{1}{(z - n)^2} + \frac{1}{(z + n)^2}\right)$: the derivative of the paired form is the
+  negative of the paired form of the derivative, as it must be.  The wrong answer
+  $\sum_{n \in \mathbb{Z}} \frac{1}{z^2 - n^2}$ --- differentiating $\frac{2z}{z^2 - n^2}$ as though its
+  numerator were constant --- is a plausible-looking formula that cannot be right: that sum equals
+  $\frac{\pi \cot(\pi z)}{z}$, so it vanishes at $z = \frac12$, where
+  $\frac{\pi^2}{\sin^2 \pi z} = \pi^2$.  Comparing one point, or comparing the residues at $z = n$, is
+  enough to catch it --- and it is exactly the sort of step that formalizing forces one to check.
 \end{itemize}
 
 \section{Appendix}
