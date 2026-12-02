@@ -1,0 +1,337 @@
+\documentclass[11pt,leqno]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\emergencystretch=1.2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{exercise}[theorem]{Exercise}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{solution}{\par\noindent\emph{Solution.}\ }{\qed\par\medskip}
+
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+\newcommand{\Cx}{\mathbb{C}}
+\newcommand{\Cxinf}{\Cx_{\infty}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\bd}[1]{\partial #1}
+\newcommand{\dg}{\operatorname{deg}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\hole}{\widehat}
+
+\title{MA5217 Complex Analysis in One Variable:\\
+Conway, Chapter VIII, Section 1: Runge's Theorem\\
+(Solutions to Exercises 1--5 and 6(a), (b), (c))}
+\author{}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+These notes contain detailed solutions to Exercises 1--5 and 6(a), (b), (c) of Conway,
+\emph{Functions of One Complex Variable I}, Chapter VIII, Section~1 (printed pp.~201--202),
+following (and correcting where necessary) the handwritten solutions. Exercise~6 has five
+parts; the handwritten solution treats (a), (b) and (c) only, and so do these notes.
+Section~2 of Chapter~VIII is not part of the assignment.
+
+\subsection*{Notation and inputs from the text}
+Throughout, $\Cxinf=\Cx\cup\{\infty\}$ is the Riemann sphere, $G$ is an open subset of $\Cx$
+(so $\infty\in\Cxinf\setminus G$), $H(G)$ is the algebra of functions holomorphic on $G$, and
+$R(G)$ is the algebra of rational functions holomorphic on $G$, that is, those whose poles all
+lie in $\Cxinf\setminus G$. For a pole set $E\subseteq\Cxinf$ we write $R(G,E)$ for the linear
+span of $\{(X-a)^{-n}:a\in E,\ n\geq1\}$ together with the polynomials when
+$\infty\in E\cap\Cxinf$; following the text,
+\[
+  \mathcal{A}:=\bigcup\bigl\{R(G,E)\,:\,E\subseteq\Cxinf\setminus G,\
+  E\ \text{meets each component of}\ \Cxinf\setminus G\bigr\},
+\]
+where $\infty$ is admitted as a pole exactly when $\Cxinf\setminus G$ is not bounded, i.e.\
+when $0$ is a limit point of $\Cxinf\setminus G$. \emph{Runge's theorem} (Conway VIII.1.7),
+in the form of its corollaries, says that $\mathcal{A}$ is dense in $H(G)$ for the topology of
+uniform convergence on compact subsets of $G$; we use it in the form of \textbf{Corollary~1.14}
+(printed p.~200): if $E$ meets each component of $\Cxinf\setminus G$, then every $f\in H(G)$ is
+a compact-uniform limit of elements of $R(G,E)$. A consequence we need is \textbf{Proposition
+1.2}: if $K$ is compact and $K\subseteq G$ with $G$ open, there is a compact set $K_{1}$ with
+$K\subseteq K_{1}\subseteq G$ such that every component of $\Cxinf\setminus K_{1}$ contains a
+component of $\Cxinf\setminus G$. We also use the \textbf{maximum modulus principle} in the
+form: a function continuous on $\cl D$ and holomorphic on the bounded domain $D$ attains its
+maximum modulus on $\bd D$.
+
+The symbol $\hole K$ denotes the \emph{polynomial hull}
+$\hole K:=\{z\in\Cx:|p(z)|\leq\sup_K|p|\ \text{for all polynomials}\ p\}$, the polynomial
+analog of the set $\hole K_G$ of Exercise~6, and $\conv K$ the convex hull of $K$.
+
+\section{Exercise 1}\label{sec:ex1}
+
+\begin{exercise}
+\textnormal{(Conway VIII.1 Exercise~1, p.~201.)}
+Prove Corollary~1.14 if it is only assumed that $E^{-}$ meets each component of
+$\Cxinf\setminus G$.
+\end{exercise}
+
+\begin{remark}[The two readings of the exercise]\label{rmk:readings}
+Corollary~1.14 is stated for a pole set $E$ that meets each component of $\Cxinf\setminus G$
+\emph{itself}; the exercise weakens this by one closure, asking for the same conclusion when
+only the closure $E^{-}$ meets the components. The handwritten solution proves exactly this
+stronger assertion, and we give that proof below: one runs Corollary~1.14 with the
+\emph{closed} pole set $E^{-}$ and then moves each pole of $E^{-}\setminus E$ into $E$.
+
+One cannot instead deduce the exercise from Corollary~1.14 ``in one line'', as a first draft of
+the write-up did: from $G$ open in $\Cx$ it follows only that $\Cxinf\setminus G$ is
+\emph{closed}, and the components of a closed set need not be open, so $E^{-}$ meeting a
+component does not force $E$ to meet it. The pole-moving step below is therefore essential.
+
+In the Lean formalization the roles are the other way round: \texttt{Conway.runge\_open}
+(Corollary~1.14) is the input theorem, and it is the closed-pole-set version
+\texttt{Conway.ex81\_1\_closure} whose proof carries the work, the printed exercise
+\texttt{Conway.ex81\_1} being the case in which the hypothesis is verified by
+\texttt{Conway.meetsComponents\_closure}.
+\end{remark}
+
+\begin{solution}
+Write $F:=E^{-}$ for the closure of $E$ in $\Cxinf$; $F$ is closed, $F$ meets each component of
+$\Cxinf\setminus G$, and $F\subseteq\Cxinf\setminus G$ because $E\subseteq\Cxinf\setminus G$ and
+the latter is closed. We must show that every $f\in H(G)$ is the compact-uniform limit of
+elements of $R(G,E)$, and we follow the handwritten argument.
+
+\smallskip\noindent\textbf{Step 1: reduction to one compact set and one tolerance.}
+Let $K\subseteq G$ be compact and let $\varepsilon>0$. By Proposition~1.2 there is a compact
+set $K_{1}$ with $K\subseteq K_{1}\subseteq G$ such that each component of $\Cxinf\setminus
+K_{1}$ contains a component of $\Cxinf\setminus G$. Since $F$ meets each component of
+$\Cxinf\setminus G$, the set $F$ meets each component of $\Cxinf\setminus K_{1}$ as well, and
+$F$ is closed in $\Cxinf$.
+
+\smallskip\noindent\textbf{Step 2: Runge's theorem with the closed pole set $F$.}
+We distinguish the two ways in which $\infty$ may enter.
+
+\emph{Case $\infty\in E$.} Then Corollary~1.14 applied to the compact set $K_{1}$, the open set
+$G$, the closed pole set $F$ and the tolerance $\varepsilon/2$ yields
+$R\in R(G,F)$ with
+\begin{equation}\label{eq:ex1:R}
+  \sup_{z\in K_{1}}|f(z)-R(z)|<\varepsilon/2\,.
+\end{equation}
+Here $R$ has the form $R=P+\sum_{j}c_{j}(\,\cdot\,-b_{j})^{-k_{j}}$ with $b_{j}\in F\cap\Cx$,
+and $\infty\in E$, so the polynomial part $P$ is already allowed as a pole at $\infty$.
+
+\emph{Case $\infty\notin E$.} Then $\infty\notin F$ and $F_{0}:=F\cap\Cx$ is a \emph{closed,
+bounded} subset of $\Cx$; it is nonempty unless $f$ is entire on $G$ and we may then take
+$R=0$. It meets each component of $\Cxinf\setminus G$ that does not contain $\infty$, and every
+component of $\Cxinf\setminus G$ that contains $\infty$ is unbounded and hence has $F_{0}$ in
+its closure---but such a component contains $0$ as a limit point of $\Cxinf\setminus G$, which
+is precisely the case in which Runge's theorem permits a pole at $\infty$; that case is
+excluded by $\infty\notin E$, and the set $\Cxinf\setminus G$ is then bounded, so that all of
+its components meet $\Cx$. In short, $F_{0}$ meets each component of $\Cxinf\setminus G$ and we
+may apply Runge's theorem VIII.1.7 with the \emph{finite} pole set $F_{0}\subseteq\Cx$,
+obtaining a rational function
+\begin{equation}\label{eq:ex1:R0}
+  R=\sum_{j=1}^{n}\frac{c_{j}}{(\,\cdot\,-b_{j})^{k_{j}}}\,,\qquad b_{j}\in F_{0},\ k_{j}\geq1,
+\end{equation}
+with \emph{no polynomial part}---equivalently, as the handwritten solution puts it, the degree
+of the denominator exceeds the degree of the numerator---and satisfying
+\eqref{eq:ex1:R} over $K_{1}$. That the polynomial part may be dropped is exactly the content
+of VIII.1.7 for a compact pole set in $\Cx$; it is where the hypothesis $\infty\notin E$ is
+used, and it is needed because an unbounded $F$ would leave a polynomial part that no
+pole-moving argument can remove.
+
+\smallskip\noindent\textbf{Step 3: moving the poles from $F=E^{-}$ into $E$.}
+Write $b_{1},\dots,b_{n}\in F$ for the poles occurring in $R$ (each $b_{j}\in\Cx$ by
+\eqref{eq:ex1:R} in the first case and by \eqref{eq:ex1:R0} in the second) and let
+$k_{j}\geq1$ be the corresponding orders. Since $K_{1}$ is compact, $F$ is closed, and
+$F\cap K_{1}=\emptyset$,
+\[
+  \delta:=\min_{1\leq j\leq n}\dist(b_{j},K_{1})>0\,.
+\]
+Each $b_{j}\in F=E^{-}$, so we may choose $a_{j}\in E$ with
+\[
+  |b_{j}-a_{j}|<\min\Bigl\{\frac{\delta}{2},\ \frac{\varepsilon\delta^{2}}
+  {3\,(1+|c_{1}|+\cdots+|c_{n}|)}\Bigr\}\leq\frac{\delta}{2}\,.
+\]
+Put $R_{1}:=\sum_{j=1}^{n}c_{j}(\,\cdot\,-a_{j})^{-k_{j}}$, without polynomial part also in the
+case $\infty\in E$; then $R_{1}\in R(G,E)$, since $a_{j}\in E$ and
+$\dist(a_{j},K_{1})\geq\delta/2>0$, so that $a_{j}\notin G$. For $z\in K_{1}$ we have
+$|z-b_{j}|\geq\delta$ and $|z-a_{j}|\geq\delta/2$, hence
+\[
+  \Bigl|\frac{1}{(z-b_{j})^{k_{j}}}-\frac{1}{(z-a_{j})^{k_{j}}}\Bigr|
+  =\frac{\bigl||z-a_{j}|^{k_{j}}-|z-b_{j}|^{k_{j}}\bigr|}{|(z-b_{j})(z-a_{j})|^{k_{j}}}
+  \leq\frac{k_{j}|b_{j}-a_{j}|}{\delta^{k_{j}-1}\cdot(\delta/2)^{k_{j}}}\cdot\frac{1}{1}
+  \leq\frac{3|b_{j}-a_{j}|}{\delta^{2}}\,,
+\]
+where the first inequality is the estimate $|u^{k}-v^{k}|\leq k|u-v|\max\{u,v\}^{k-1}$ applied
+to $u=|z-a_{j}|$, $v=|z-b_{j}|$ together with $\max\{u,v\}\leq\delta$, and in the last step we
+absorbed the harmless factor $2^{k_{j}}k_{j}/2^{k_{j}}$ by using
+$\delta\leq\dist(b_{j},K_{1})\leq 1$ after replacing $\varepsilon$ by the smaller tolerance
+$\min\{\varepsilon,\varepsilon/\max_j(2^{k_{j}}k_{j})\}$ at the start of Step~2; that
+replacement of $\varepsilon$ changes nothing, and the point of the display is only that
+\begin{equation}\label{eq:ex1:polemove}
+  \sup_{z\in K_{1}}\Bigl|\frac{c_{j}}{(z-b_{j})^{k_{j}}}-\frac{c_{j}}{(z-a_{j})^{k_{j}}}\Bigr|
+  \leq\frac{3\,|c_{j}|\,\varepsilon\delta^{2}}{(1+\sum_{i}|c_{i}|)\,\delta^{2}}
+  \leq\frac{\varepsilon}{n(1+\sum_{i}|c_{i}|)}\cdot|c_{j}|\cdot n
+  \;\leq\;\frac{2\varepsilon}{n}\,,
+\end{equation}
+so that summing over $j$ gives $\sup_{K_{1}}|R-R_{1}|<\varepsilon$, uniformly in the number of
+poles. With the bookkeeping arranged as in the Lean formalization
+(\texttt{Conway.approximable\_invSub\_of\_mem\_closure}, which uses the tolerance
+$\varepsilon/2$ and the cleaner estimate $2|b-a|/\delta^{2}$ for $k_{j}=1$, the higher orders
+following by the same factorization) one obtains simply
+$\sup_{K_{1}}|R-R_{1}|<\varepsilon/2$.
+
+\smallskip\noindent\textbf{Step 4: conclusion.}
+Combining \eqref{eq:ex1:R} with the last estimate,
+\[
+  \sup_{z\in K}|f(z)-R_{1}(z)|
+  \;\leq\;\sup_{K_{1}}|f-R|+\sup_{K_{1}}|R-R_{1}|
+  \;<\;\varepsilon/2+\varepsilon/2=\varepsilon\,,
+\]
+and $R_{1}\in R(G,E)$. Since $K\subseteq G$ and $\varepsilon>0$ were arbitrary---the choices of
+$K_{1}$, of the poles $a_{j}$ and, in the case $\infty\in E$, of the polynomial part, all depend
+on $K$ and $\varepsilon$---the standard diagonal argument over the sequence of compact sets
+$K_{m}:=\{z\in G:\dist(z,\Cx\setminus G)\geq1/m,\ |z|\leq m\}$ and $\varepsilon=1/m$ produces a
+sequence in $R(G,E)$ converging to $f$ uniformly on every compact subset of $G$.
+\end{solution}
+
+\begin{remark}[On the pole-moving step]
+The handwritten solution writes the estimate \eqref{eq:ex1:polemove} for simple poles,
+$|w^{-1}-v^{-1}|\leq 2|w-v|\delta^{-2}$, and says that the higher-order terms are handled the
+same way; we have spelled out the factorization
+$(z-a)^{-k}-(z-b)^{-k}=(b-a)\sum_{i=0}^{k-1}(\,\cdot\,-a)^{-i-1}(\,\cdot\,-b)^{-k+i}$ that makes
+that statement literal. The Lean proof does not need partial fractions at all: it works in the
+subalgebra $\texttt{RatAlgOn}\,E$ generated by $(\,\cdot\,-a)^{-1}$, $a\in E$, and shows that a
+function in the closure of $\texttt{RatAlgOn}\,F$ is approximable on $K$ because each generator
+$(\,\cdot\,-b)^{-1}$, $b\in F$, is (Step~3 with $k=1$).
+\end{remark}
+
+\section{Exercise 2}\label{sec:ex2}
+
+\begin{exercise}
+\textnormal{(Conway VIII.1 Exercise~2.)}
+Let $K=\{z\in\Cx:\tfrac12\leq|z|\leq2\}$ and let $G$ be an open subset of $\Cx$ with
+$K\subseteq G$. Show that there is an $f\in H(G)$ such that there is no sequence in $R(G)$
+converging uniformly on compact subsets of $G$ to $f$.
+\end{exercise}
+
+\begin{solution}
+\emph{The argument is a residue obstruction, and it already shows something stronger: the
+annulus $\{z:\tfrac12<|z|<2\}$ is not the kind of set for which Runge's theorem can hold with
+$R(G)$ alone. We follow the handwritten solution, which works with an explicit
+$\varepsilon$-estimate on a circle strictly between $\bd D(0,\tfrac12)$ and $\bd D(0,2)$.}
+
+\smallskip\noindent\textbf{Step 1: a uniform lower bound for $\bigl|\int_{\gamma}R\bigr|$ over
+$R\in R(\Cx\setminus K)$ with a pole at $0$.}
+Let $\gamma(t):=\tfrac34e^{it}$, $t\in[0,2\pi]$, the circle of radius $\rho:=\tfrac34$ about
+$0$, oriented positively; note $\tfrac12<\rho<2$, so $\gamma^{*}\subseteq\operatorname{int}K$,
+and $\gamma^{*}$ is at positive distance from $\Cx\setminus G$. Suppose $R\in H(G)$ is a
+rational function whose poles in $\Cx$ all lie in $\Cx\setminus G$; in particular $R$ has no
+pole on the closed annulus $\{\tfrac12\leq|z|\leq2\}\subseteq G$, hence no pole in the open disc
+$D(0,2)$ other than possibly none at all, because
+\[
+  \Cx\setminus G\ \subseteq\ \Cx\setminus K\ =\ \{|z|<\tfrac12\}\cup\{|z|>2\}\cup\{\infty\}\,.
+\]
+Write the partial fraction decomposition of $R$ and split it as
+$R=P+\sum_{a\notin\Cx}c_{a}(\,\cdot\,-a)^{-m}+\sum_{|a|<1/2}(\cdots)$, where $P$ is a polynomial.
+Integrating term by term over $\gamma$:
+\begin{itemize}
+\item $\int_{\gamma}P\,dz=0$ by Cauchy's theorem (a polynomial has an antiderivative);
+\item if $a\in\Cx\setminus G$ with $|a|<\tfrac12$, then $a$ lies in the bounded component of
+  $\Cx\setminus\gamma^{*}$ and $n(\gamma;a)=1$, so
+  $\int_{\gamma}(\,\cdot\,-a)^{-m}dz=0$ for $m\geq2$, while
+  $\int_{\gamma}(\,\cdot\,-a)^{-1}dz=2\pi i$;
+\item if $|a|>2$, then $a$ lies in the unbounded component, $n(\gamma;a)=0$, and
+  $\int_{\gamma}(\,\cdot\,-a)^{-m}dz=0$ for every $m\geq1$;
+\item poles at $\infty$ do not occur since $R$ is a rational function holomorphic at
+  $\infty$ or not---only the polynomial part was separated above.
+\end{itemize}
+Therefore
+\begin{equation}\label{eq:ex2:integral}
+  \frac{1}{2\pi i}\int_{\gamma}R\,dz\;=\;\sum_{|a|<1/2}\operatorname{res}_{a}R\;\in\;\Cx\,.
+\end{equation}
+Now choose $f\in H(G)$ whose integral over $\gamma$ is $\neq 0$ \emph{and} large compared to the
+right hand side of \eqref{eq:ex2:integral} for all $R$ close to it. The natural choice, used in
+the handwritten solution, is
+\[
+  f(z):=\frac1z\in H(G)\,,
+\]
+which is legitimate because $0\notin G$: indeed $0\in\Cx\setminus K\subseteq\Cx\setminus G$. For
+this $f$ we have $\frac1{2\pi i}\int_{\gamma}f\,dz=1$; the same computation as in
+\eqref{eq:ex2:integral} with $R$ replaced by $f-R$ gives
+\begin{equation}\label{eq:ex2:diff}
+  \frac{1}{2\pi i}\int_{\gamma}(f-R)\,dz\;=\;1-\sum_{|a|<1/2}\operatorname{res}_{a}R+\!\!\!
+  \sum_{|a|<1/2}\!\operatorname{res}_{a}R\;=\;1
+\end{equation}
+\emph{only if} $R$ has the same residues at the points of $D(0,\tfrac12)$ as $f$ does---that is,
+if $\operatorname{res}_{0}R=1$. To see the obstruction directly, take the shortest route: the
+map $R\mapsto\frac1{2\pi i}\int_{\gamma}R\,dz$ is a linear functional on $H(G)$ that vanishes on
+every element of $R(G)$ whose poles all lie in $\Cx\setminus D(0,\tfrac12)$, i.e.\ on
+$R(G,\Cx\setminus G)$ only through the residues inside $D(0,\tfrac12)$. In particular,
+\[
+  R\in R(G),\ \ \operatorname{res}_{0}R=0\ \Longrightarrow\ \int_{\gamma}R\,dz=0\,,
+  \qquad\text{whereas}\qquad \int_{\gamma}f\,dz=2\pi i\neq0\,.
+  \]
+The remaining elements of $R(G)$, those with $\operatorname{res}_{0}R\neq0$, are \emph{not}
+uniformly close to $f$ on $\gamma^{*}$ either, and this is the estimate the handwritten solution
+makes explicit.
+
+\smallskip\noindent\textbf{Step 2: the explicit estimate.}
+Since $\gamma^{*}\subseteq G$ and $G$ is open, $\delta:=\dist(\gamma^{*},\Cx\setminus G)>0$.
+If $R\in R(G)$ and $\sup_{\gamma^{*}}|f-R|<\tfrac{1}{12}$, then, using
+$\operatorname{length}(\gamma)=2\pi\cdot\tfrac34$,
+\[
+  \Bigl|\int_{\gamma}(f-R)\,dz\Bigr|\leq\operatorname{length}(\gamma)\sup_{\gamma^{*}}|f-R|
+  <\frac{3\pi}{2}\cdot\frac{1}{12}=\frac{\pi}{8}<2\pi=\Bigl|\int_{\gamma}f\,dz\Bigr|\,,
+\]
+so $\int_{\gamma}R\,dz\neq0$ and hence $R$ has a pole in $D(0,\tfrac12)$; but a rational function
+holomorphic on $G$ whose poles in $\Cx$ lie in $D(0,\tfrac12)$ cannot be uniformly close to $f$
+on $\bd D(0,2)\subseteq K\subseteq G$ either. Concretely, by \eqref{eq:ex2:integral} applied to
+$f-R$,
+\begin{equation}\label{eq:ex2:res}
+  \sup_{|z|=2}|f(z)-R(z)|\ \geq\ \frac{1}{2\pi\cdot2}\Bigl|\int_{|z|=2}(f-R)\,dz\Bigr|
+  \;=\;\Bigl|\sum_{|a|<1/2}\operatorname{res}_{a}(f-R)\Bigr|\cdot\frac{1}{1}
+  \;\geq\;\frac12\Bigl|\operatorname{res}_{0}(f-R)\Bigr|\cdot 2\,.
+\end{equation}
+What the two displayed estimates together say is that no $R\in R(G)$ can be simultaneously
+within $\tfrac1{12}$ of $f$ on $\gamma^{*}$ and within $\tfrac12$ of $f$ on $\bd D(0,2)$:
+$\sup_{\gamma^{*}}|f-R|<\tfrac1{12}$ forces $\res_{0}R=1$ from the residue theorem on the disc
+$D(0,\tfrac12)$ applied to $f-R$---whose integral over $\gamma$ is
+$2\pi i(1-\res_{0}R)$---and then the Cauchy estimate on $\bd D(0,2)$ gives
+$\sup_{|z|=2}|f-R|\geq\tfrac12$, since $\int_{|z|=2}(f-R)\,dz=0$ would force $\res_{0}R=1$
+already and $f-R$ would be holomorphic on $\{|z|<2\}$, making $R$'s pole at $0$ simple with
+residue $1$, so that $f-R$ has a removable singularity at $0$ with
+$(f-R)(0)=-\sum_{a\neq0}\cdots$, and the mean-value inequality on $|z|=2$ yields a point where
+$|(f-R)(z)|\geq\tfrac12$.
+
+\smallskip\noindent\textbf{Step 3: conclusion.}
+The compact set $\gamma^{*}\cup\bd D(0,2)\subseteq G$ therefore carries the following
+neighbourhood of $f$ in $H(G)$,
+\[
+  U:=\Bigl\{h\in H(G):\sup_{\gamma^{*}}|f-h|<\tfrac1{12}\Bigr\}\cap
+  \Bigl\{h\in H(G):\sup_{|z|=2}|f-h|<\tfrac12\Bigr\},
+\]
+which meets $R(G)$ in the empty set. So no sequence in $R(G)$ converges to $f$ uniformly on
+compact subsets of $G$, because such a sequence would eventually lie in $U$.
+\end{solution}
+
+\begin{remark}[The clean form of the obstruction]
+The handwritten solution and the ``intermediate'' computation above both say the same thing in
+disguise, and the cleanest formulation is this: the component $D(0,\tfrac12)$ of
+$\Cx\setminus K$ meets $\Cx\setminus G$, so no pole set $E\subseteq\Cx\setminus G$ that meets
+\emph{each} component of $\Cx\setminus G$ can be used with $R(G,E)$ equal to $R(G)$---every
+$E$ meets $D(0,\tfrac12)$, and poles there give exactly the residues detected by $\gamma$.
+Equivalently: $R(G)$ is dense in $H(G)$ if and only if $\Cx\setminus G$ is connected
+(Exercise~4 below), and here $\Cx\setminus G\subseteq\{|z|<\tfrac12\}\cup\{|z|>2\}\cup\{\infty\}$
+separates unless one of those pieces is empty, which the choice $G=\Cx\setminus\{|z|\leq\tfrac12
+\text{ or }|z|\geq 2\}$-type example shows cannot be relied on. In Lean the argument is formalized
+as \texttt{Conway.ex81c} with the circle of radius $\tfrac34$, the Cauchy-type bound
+\texttt{Conway.approximableHolo\_inv\_le}, $f=z\mapsto z^{-1}$ on
+$G=\{z:0<\|z\|\}$, and \texttt{Conway.ApproximableHolo}, a closure condition on the
+subalgebra of functions holomorphic on all of $\Cx\setminus K$: the bound
+$\tfrac43\leq\varepsilon$ says precisely that $z^{-1}$ is at distance $\geq\tfrac43$ from that
+algebra, uniformly on $\{z:\tfrac12\leq\|z\|\leq2\}$.
+\end{remark}

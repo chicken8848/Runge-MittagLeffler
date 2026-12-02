@@ -1,0 +1,895 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,enumitem,amsthm}
+\emergencystretch=1.2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}{Remark}
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+% Break long Lean identifiers after their underscores, so that paragraphs of
+% \texttt{Conway.some\_long\_name} do not overfull the line.
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+\newcommand{\DG}{\mathbb{D}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Cx}{\mathbb{C}}
+\newcommand{\holo}{\mathcal{H}}
+\newcommand{\Zer}{\mathcal{Z}}
+
+\title{MA5217 Complex Analysis in One Variable:\\
+Conway, Chapter VII, Section 5: The Weierstrass Factorization Theorem\\
+(Solutions to Exercises 1--13)}
+\author{}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+These notes contain detailed solutions to Exercises~1--13 of Conway,
+\emph{Functions of One Complex Variable I}, Chapter~VII, Section~5.
+We use the notation and numbering of that book: $\holo(G)$ is the algebra of
+functions analytic on the open set $G$; $B(a;r)$ is the open disc with centre
+$a$ and radius $r$; a \emph{region} is a non-empty connected open subset of
+$\Cx$; the \emph{multiplicity} of a zero $a$ of $f\in\holo(G)$ is
+$\operatorname{ord}(f,a)$; and $\log(1+z)$ denotes the branch of the logarithm
+defined by the Taylor series $\sum_{n\ge1}(-1)^{n-1}z^n/n$ for $|z|<1$.
+
+We record the tools from Section~5 that will be used repeatedly.
+\begin{itemize}
+\item[\textup{(p165)}] If no $z_n$ is zero and $\prod z_n$ converges to a
+\emph{non-zero} limit, then $\lim_n z_n = 1$ (Conway, p.~165).
+\item[\textup{(5.3)}] $\tfrac12|z| \le |\log(1+z)| \le \tfrac32|z|$ for
+$|z| < \tfrac12$.
+\item[\textup{(5.4)/(5.6)}] For complex numbers $w_n$ with $w_n \to 0$:
+$\sum|\log(1+w_n)| < \infty \Longleftrightarrow \sum|w_n| < \infty$; and, since
+$\operatorname{Re}(1+w_n) > 0$ eventually, the product $\prod(1+w_n)$ then
+converges \emph{absolutely} (Definition~5.5), hence converges to a non-zero
+limit (Proposition~5.2).
+\item[\textup{(5.9)}] If $\sum\|f_n-1\|$ converges uniformly on compact subsets
+of the region $G$, then $\prod f_n$ converges in $\holo(G)$ to an analytic
+function $f$; the zeros of $f$ are the union of the zeros of the $f_n$, counted
+with multiplicity, and $f$ is not the zero function.
+\item[\textup{(5.15)}] Weierstrass factorization theorem with prescribed zeros
+on an arbitrary region.
+\item[\textup{(2.1)/(2.4)}] $\displaystyle\frac{d}{dz}\prod_{n=1}^{N}f_n =
+\sum_{k=1}^{N}f_k'\prod_{n\ne k}f_n$, and $\holo(G)$ is an integral domain when
+$G$ is a region.
+\item[\textup{(VII.2.1)}] Weierstrass's convergence theorem: if $f_n$ are
+analytic on the open set $G$ and $f_n \to f$ uniformly on compact subsets, then
+$f$ is analytic and $f_n' \to f'$ uniformly on compact subsets.
+\end{itemize}
+
+\section{The exercises}
+
+\begin{exercise}[1]
+Show that $\prod(1+z_n)$ converges absolutely if and only if
+$\prod(1+|z_n|)$ converges.
+\end{exercise}
+
+\begin{solution}
+By the criterion \textup{(5.4)/(5.6)} applied to $w_n = z_n$, the product
+$\prod(1+z_n)$ converges absolutely if and only if $\sum_n|z_n| < \infty$. On
+the other hand, since $|z_n| \ge 0$ we have $\operatorname{Re}|z_n| > -1$ and
+$\operatorname{Re}(1+|z_n|) > 0$, so \textup{(5.4)/(5.6)} applied to
+$w_n = |z_n|$ gives
+\[
+\textstyle\prod(1+|z_n|) \text{ converges absolutely}
+\iff \textstyle\sum_n |z_n| < \infty
+\iff \textstyle\prod(1+|z_n|) \text{ converges}.
+\]
+Indeed, $(\sum|z_n|<\infty)\Rightarrow(\text{product converges})$ because
+$\prod_{n\le N}(1+|z_n|) \le \prod_{n\le N}e^{|z_n|} \le e^{\sum|z_n|}$, so the
+increasing partial products converge; and $(\text{product converges})\Rightarrow
+(\sum|z_n|<\infty)$ because $\prod_{n\le N}(1+|z_n|) \ge 1+\sum_{n\le N}|z_n|$,
+by induction on $N$. Chaining the two equivalences proves the claim.
+\end{solution}
+
+\begin{remark}
+Conway's Definition~5.5 speaks of absolute convergence of $\prod z_n$ for
+sequences with $\operatorname{Re}z_n > 0$ (equivalently, $\operatorname{Re}
+z_n > 0$ for all but finitely many $n$, which never affects convergence of a
+product). Since $\operatorname{Re}(1+z_n) > 0$ if and only if
+$\operatorname{Re}(1+|z_n|) > 0$ is automatic, the equivalence above is exactly
+the content of Corollary~5.6 with $z_n$ replaced by $1+z_n$; see also Exercise~1
+of Section~5 in the errata sense that the hypothesis $\operatorname{Re}z_n > 0$
+is implicit in the statement.
+\end{remark}
+
+\begin{exercise}[2]
+Prove that $\displaystyle\lim_{z\to0}\frac{\log(1+z)}{z} = 1$.
+\end{exercise}
+
+\begin{solution}
+For $|z| < 1$ the series $\log(1+z) = \sum_{n=1}^\infty(-1)^{n-1}z^n/n$ holds,
+so for $0 < |z| < 1$
+\[
+\frac{\log(1+z)}{z} = \sum_{n=1}^\infty\frac{(-1)^{n-1}}{n}\,z^{n-1}
+= 1 - \frac{z}{2} + \frac{z^2}{3} - \cdots.
+\]
+The power series on the right has radius of convergence $1$ (its coefficients
+are $(-1)^{n-1}/n$) and is therefore continuous in the open disc $|z| < 1$;
+evaluating its limit at $z = 0$ gives~$1$. Hence
+$\lim_{z\to0}\log(1+z)/z = 1$.
+\end{solution}
+
+\begin{exercise}[3]
+Let $f$ and $g$ be analytic functions on a region $G$ and show that there are
+analytic functions $f_1$, $g_1$ and $h$ on $G$ such that $f(z) = h(z)f_1(z)$ and
+$g(z) = h(z)g_1(z)$ for all $z$ in $G$; and $f_1$ and $g_1$ have no common
+zeros.
+\end{exercise}
+
+\begin{solution}
+\textbf{Degenerate cases.} If $f \equiv g \equiv 0$, take $h \equiv 0$ and
+$f_1 = g_1 \equiv 1$. If $f \equiv 0$ and $g \not\equiv 0$, take $h = g$,
+$f_1 \equiv 0$ and $g_1 \equiv 1$; then $f = hf_1$, $g = hg_1$, and $f_1$ and
+$g_1$ have no common zeros. Symmetrically if $g \equiv 0$ and $f \not\equiv 0$.
+
+\medskip
+\textbf{General case.} Suppose $f \not\equiv 0$ and $g \not\equiv 0$. The set
+$A = \{a \in G : f(a) = 0 \text{ or } g(a) = 0\}$ has no limit point in $G$
+(the zeros of a non-zero analytic function are isolated), and
+\[
+m_a := \min\{\operatorname{ord}(f,a),\ \operatorname{ord}(g,a)\}, \qquad a \in A,
+\]
+defines positive integers ($m_a = 0$ when $a$ is not a zero of both). By
+\textup{(5.15)} there is $h \in \holo(G)$ whose only zeros are the points of
+$A$, with $\operatorname{ord}(h,a) = m_a$ for $a \in A$.
+
+For every $a \in G$ write $f(z) = (z-a)^{\operatorname{ord}(f,a)}u_a(z)$ and
+$h(z) = (z-a)^{\operatorname{ord}(h,a)}v_a(z)$ near $a$, with $u_a(a)v_a(a)
+\ne 0$. Since $\operatorname{ord}(h,a) \le \operatorname{ord}(f,a)$ for all
+$a$, the quotient $f/h$ extends to an analytic function near every point of
+$G$; the quotients for overlapping neighbourhoods agree wherever both are
+defined, because $h$ is not identically zero and $\holo(G)$ is an integral
+domain (Theorem~2.4 of Chapter~VII). Patching these quotients together gives
+$f_1 \in \holo(G)$ with $f = hf_1$. The same construction applied to $g$
+produces $g_1 \in \holo(G)$ with $g = hg_1$. Finally, at every $a \in G$,
+\[
+\operatorname{ord}(f_1,a)\cdot\operatorname{ord}(g_1,a)
+= \bigl(\operatorname{ord}(f,a)-m_a\bigr)\bigl(\operatorname{ord}(g,a)-m_a\bigr)
+= 0,
+\]
+by the definition of $m_a$, so $f_1$ and $g_1$ have no common zeros.
+\end{solution}
+
+\begin{exercise}[4]
+(a) Let $0 < |a| < 1$ and $|z| \le r < 1$; show that
+\[
+\left|\frac{a+|a|z}{(1-\bar az)a}\right| \le \frac{1+r}{1-r}.
+\]
+(b) Let $\{a_n\}$ be a sequence of complex numbers with $0 < |a_n| < 1$ and
+$\sum(1-|a_n|) < \infty$. Show that the infinite product
+\[
+B(z) = \prod_{n=1}^\infty \frac{|a_n|}{a_n}\left(\frac{a_n-z}{1-\bar a_nz}\right)
+\]
+converges in $\holo(B(0;1))$ and that $|B(z)| \le 1$. What are the zeros of
+$B$? ($B$ is called a \emph{Blaschke Product}.)
+(c) Find a sequence $\{a_n\}$ in $B(0;1)$ such that $\sum(1-|a_n|) < \infty$
+and every number $e^{i\theta}$ is a limit point of $\{a_n\}$.
+\end{exercise}
+
+\begin{solution}
+(a) Write $\rho = |a|$. The triangle inequality gives $|a + \rho z| \le
+\rho + \rho|z| \le \rho(1+r)$, and $|1-\bar az| \ge 1 - \rho|z| \ge 1-r > 0$,
+so
+\[
+\left|\frac{a+\rho z}{(1-\bar az)a}\right|
+= \frac{|a+\rho z|}{|1-\bar az|\,|a|}
+\le \frac{\rho(1+r)}{(1-r)\rho} = \frac{1+r}{1-r}.
+\]
+
+(b) For $w \in \Cx$ the identity
+\[
+|1-\bar w z|^2 - |w - z|^2 = (1-|z|^2)(1-|w|^2)
+\]
+holds for all $z \in \Cx$ (both sides expand to $1 - |z|^2 - |w|^2 +
+|z|^2|w|^2$); taking $w = a_n$, the right side is positive for $|z| < 1$, so
+\begin{equation}\label{eq:schur}
+\left|\frac{a_n-z}{1-\bar a_nz}\right| \le 1 \qquad (|z| < 1).
+\end{equation}
+Since $|a_n|/a_n$ is a unimodular constant, each factor
+\[
+f_n(z) := \frac{|a_n|}{a_n}\cdot\frac{a_n-z}{1-\bar a_nz}
+\]
+is analytic in $\DG = B(0;1)$ and satisfies $|f_n(z)| \le 1$ there.
+
+Fix $0 < r < 1$ and let $|z| \le r$. A direct calculation gives
+\[
+1-f_n(z) = \frac{(1-|a_n|) + z\bigl(\frac{|a_n|}{a_n}-\bar a_n\bigr)}{1-\bar a_n z},
+\qquad
+\Bigl|\frac{|a_n|}{a_n}-\bar a_n\Bigr|
+= \Bigl|\frac{|a_n|-|a_n|^2}{a_n}\Bigr| = 1-|a_n|,
+\]
+so, with
+$C_r := \frac{1+r}{1-r}$,
+\[
+|1-f_n(z)| \le \frac{(1-|a_n|)(1+|z|)}{1-|a_n||z|}
+\le \frac{(1+r)(1-|a_n|)}{1-r} = C_r\,(1-|a_n|).
+\]
+Therefore $\sum_n \sup_{|z|\le r}|1-f_n(z)| \le C_r\sum_n(1-|a_n|) < \infty$.
+Since every compact subset of $\DG$ lies in some $\overline{B}(0;r)$, the
+series $\sum(1-f_n)$ converges uniformly on compact subsets of $\DG$, and
+\textup{(5.9)} gives that $B = \prod f_n$ converges in $\holo(\DG)$ to a
+function that is not identically zero. Finally $|B| \le 1$ because the partial
+products
+satisfy $|\prod_{n\le N}f_n| \le 1$ on $\DG$ by \eqref{eq:schur}, and limits
+preserve non-strict inequalities.
+
+By the description of the zeros in \textup{(5.9)}, the zeros of $B$ are exactly
+the points of the sequence $\{a_n\}$, counted with their multiplicities of
+repetition in the sequence; each $a_n$ is a simple zero of the corresponding
+factor $f_n$ and the remaining factors do not vanish at $a_n$.
+
+(c) Let $f:\N\to\Q$ be any surjection and let $q_n := f(\sigma_1(n))$, where
+$\sigma:\N\to\N\times\N$ is a fixed bijection and $\sigma_1$ its first component;
+every rational number then occurs infinitely often in the sequence $\{q_n\}$.  Put
+\[
+a_n := \bigl(1-2^{-n-2}\bigr)e^{2\pi i q_n}.
+\]
+Then $0<|a_n| = 1-2^{-n-2}<1$ and
+$\sum_n\bigl(1-|a_n|\bigr)=\sum_n2^{-n-2}<\infty$, so by (b) the associated Blaschke
+product $B$ belongs to $\holo(\DG)$ and satisfies $|B|\le1$.  We claim that every
+point of the unit circle is an accumulation point of $\{a_n\}$.  Indeed, given
+$\theta\in\R$ the map $t\mapsto e^{2\pi it}$ is continuous at
+$t_0:=\theta/(2\pi)$, so for $\varepsilon>0$ there is $\delta>0$ with
+$|e^{2\pi it}-e^{2\pi i\theta}|<\varepsilon/2$ whenever $|t-t_0|<\delta$; choose
+$N$ with $2^{-N-2}<\varepsilon/2$, and then infinitely many $n\ge N$ with
+$|q_n-t_0|<\delta$, because the interval $(t_0-\delta,t_0+\delta)$ contains a
+non-empty open interval of rationals and each rational occurs infinitely often as
+some $q_n$.  For those $n$,
+$|a_n-e^{2\pi i\theta}|\le|a_n-e^{2\pi iq_n}|+|e^{2\pi iq_n}-e^{2\pi i\theta}|
+<\varepsilon$, which proves the claim.  Thus $B$ is a bounded analytic function on
+$\DG$ every boundary point of which is an accumulation point of its zero set (the
+zeros of $B$ are the $a_n$ by the description of the zeros in \textup{(5.9)});
+compare Exercise~9.
+\end{solution}
+
+\begin{exercise}[5]
+Discuss the convergence of the infinite product
+$\prod_{n=1}^\infty \frac{1}{n^p}$ for $p > 0$.
+\end{exercise}
+
+\begin{solution}
+The $N$-th partial product is
+\[
+P_N = \prod_{n=1}^{N}\frac{1}{n^p} = \frac{1}{(N!)^p},
+\]
+and $N! \to \infty$, so $P_N \to 0$. By Conway's Definition~5.1 the limit
+exists, so the infinite product converges --- to the value $0$ --- for every
+$p \in (0,\infty)$. The convergence is ``trivial'' in the sense of Conway's
+p.~165 discussion; the necessary condition $\lim z_n = 1$ fails, since
+$n^{-p} \to 0 \ne 1$, which is only possible because the limit is $0$.
+(For $p \le 0$ the terms do not even satisfy $n^{-p} \to 0$ when $p < 0$, and
+the partial products are unbounded, so the product diverges to $\infty$.)
+\end{solution}
+
+\begin{exercise}[6]
+Discuss the convergence of the infinite products
+$\prod\bigl[1 + \frac in\bigr]$ and $\prod\bigl|1 + \frac in\bigr|$.
+\end{exercise}
+
+\begin{solution}
+\textbf{The product $\prod\bigl|1+\frac in\bigr|$ converges.} Since
+$\bigl|1 + \frac in\bigr| = \sqrt{1 + \frac{1}{n^2}}$ and
+$\sqrt{1+t} - 1 \le t$ for $t \ge 0$,
+\[
+0 \le \Bigl|1+\frac in\Bigr| - 1 \le \frac{1}{n^2},
+\]
+so $\sum_n\bigl(\bigl|1+\frac in\bigr|-1\bigr) < \infty$ and the product
+converges (to a non-zero limit, by \textup{(5.4)/(5.6)}; all factors are
+positive, so convergence of $\prod(1+u_n)$ with $u_n \ge 0$ is equivalent to
+$\sum u_n < \infty$). Equivalently, $\log\bigl|1+\frac in\bigr|
+= \tfrac12\log(1+1/n^2) \le 1/(2n^2)$ and $\sum\log\bigl|1+\frac in\bigr|$
+converges.
+
+\medskip
+\textbf{The product $\prod\bigl(1+\frac in\bigr)$ diverges.} The factors lie in
+the open right half-plane, so by Proposition~5.2 the product would converge to
+a non-zero limit if and only if $\sum_n\operatorname{Log}\bigl(1+\frac in\bigr)$
+converges. Now, writing $r_n = \sqrt{1+1/n^2} > 0$ and
+$\theta_n = \arctan(1/n) \in (0,\tfrac\pi2)$, we have the polar decomposition
+\[
+1 + \frac in = r_n\,e^{i\theta_n},
+\qquad
+\cos\theta_n = \frac{1}{r_n},\ \ \sin\theta_n = \frac{1}{n\,r_n},
+\]
+(the displayed identities for cosine and sine of $\arctan$ are the standard
+ones), and $-\pi < \theta_n \le \pi$, so
+$\operatorname{Log}(1+\frac in) = \log r_n + i\theta_n$. Hence
+\[
+\sum_{n=1}^N\operatorname{Log}\Bigl(1+\frac in\Bigr)
+= \underbrace{\sum_{n=1}^N\log r_n}_{\text{converges as } N\to\infty}
++ i\underbrace{\sum_{n=1}^N\arctan\frac1n}_{\to\,\infty},
+\]
+because $\arctan x = \int_0^x\frac{dt}{1+t^2} \ge \frac x2$ for $0 \le x \le 1$
+(the integrand is $\ge \tfrac12$ there), so $\arctan(1/n) \ge 1/(2n)$ and the
+harmonic series diverges. The series $\sum\operatorname{Log}(1+\frac in)$
+therefore diverges, and $\prod(1+\frac in)$ cannot converge to a non-zero
+limit. Nor can its partial products converge to $0$, because
+\[
+\Bigl|\prod_{n=1}^{N}\Bigl(1+\frac in\Bigr)\Bigr|
+= \prod_{n=1}^{N}\Bigl|1+\frac in\Bigr| \longrightarrow
+\prod_{n=1}^{\infty}\Bigl|1+\frac in\Bigr| \in (0,\infty).
+\]
+So $\prod\bigl(1+\frac in\bigr)$ diverges, even though
+$\prod\bigl|1+\frac in\bigr|$ converges: absolute convergence of the first
+product fails, in agreement with Exercise~1, because $\sum 1/n = \infty$.
+\end{solution}
+
+\begin{exercise}[7]
+Show that $\prod_{n=2}^\infty\Bigl(1 - \frac{1}{n^2}\Bigr) = \frac12$.
+\end{exercise}
+
+\begin{solution}
+First, $\sum_{n\ge2}\frac1{n^2} < \infty$, so by \textup{(5.4)/(5.6)} the
+product converges to a non-zero limit; this justifies evaluating the limit of
+the partial products directly. Factor each term and telescope:
+\[
+P_N := \prod_{n=2}^{N}\Bigl(1-\frac{1}{n^2}\Bigr)
+= \prod_{n=2}^{N}\frac{n-1}{n}\cdot\frac{n+1}{n}
+= \Bigl(\prod_{n=2}^{N}\frac{n-1}{n}\Bigr)\Bigl(\prod_{n=2}^{N}\frac{n+1}{n}\Bigr)
+= \frac1N\cdot\frac{N+1}{2} = \frac12 + \frac{1}{2N}.
+\]
+Letting $N \to \infty$ gives $\prod_{n=2}^\infty(1-n^{-2}) = \frac12$.
+\end{solution}
+
+\begin{exercise}[8]
+For which values of $z$ do the products $\prod(1-z^n)$ and $\prod(1+z^{2^n})$
+converge? Is there an open set $G$ such that the product converges uniformly on
+each compact subset of $G$? If so, give the largest such open set.
+\end{exercise}
+
+\begin{remark}
+Conway prints the second product as $\prod(1+z^{2n})$; the solution below treats
+$\prod(1+z^{2^n})$ (the reading used in our solution set, and the classical
+textbook form of the example), and the companion file \texttt{sol75.lean}
+formalizes this reading. The answers --- and, verbatim, the proofs --- are
+identical for $\prod(1+z^{2n})$, except for the description of the trivial
+zero-convergence on $|z| = 1$, which becomes ``$z^{2n_0} = -1$ for some $n_0$''
+instead of ``$z^{2^{n_0}} = -1$''.
+\end{remark}
+
+\begin{solution}
+\textbf{Claim.} $\prod(1-z^n)$ converges if and only if $|z| < 1$ (necessarily
+to a non-zero value), or $z^{n_0} = 1$ for some $n_0 \ge 1$ (converging
+trivially to $0$). And $\prod(1+z^{2^n})$ converges if and only if $|z| < 1$,
+or $z^{2^{n_0}} = -1$ for some $n_0 \ge 0$ (trivially, to $0$). The largest
+open set is $\DG = B(0;1)$.
+
+\medskip
+\textbf{Inside the disc.} Let $K \Subset \DG$ and write $\rho := \sup_{z \in
+K}|z| < 1$. Then $\sum_n \sup_K |z^n| \le \sum_n \rho^n < \infty$, and
+similarly $\sum_n \sup_K |z^{2^n}| \le \sum_n \rho^{2^n} \le \sum_n \rho^n <
+\infty$. By \textup{(5.9)} both products converge in $\holo(\DG)$, uniformly on
+compact sets, to non-zero analytic functions.
+
+\medskip
+\textbf{Outside the closed disc.} If $|z| > 1$, then $|z^n| \to \infty$, and
+for large $n$, $|1 - z^n| \ge |z|^n - 1 \ge 2$, so the partial products
+$P_N = \prod_{n\le N}|1-z^n|$ are eventually multiplied by factors $\ge 2$ at
+each step: $P_N \to \infty$. Divergence of $\prod(1+z^{2^n})$ for $|z| > 1$
+follows from the exact telescoping identity below.
+
+\medskip
+\textbf{On the circle, first product.} If $z^{n_0} = 1$, the factor
+$1-z^{n_0}$ vanishes and all later partial products are $0$; the product
+converges (trivially) to $0$. If $z \in \partial\DG$ and $z$ is not a root of
+unity, no factor vanishes, and the factors $1 - z^n$ do not converge to $1$
+(since $|z^n| = 1$); by the necessary condition \textup{(p165)} the product
+cannot converge to a non-zero value, and (as is standard for this exercise) it
+is said to diverge on $\partial\DG$; the only convergent products at $|z| = 1$
+are the trivial ones.
+
+\medskip
+\textbf{On the circle, second product.} For every $z$ and every $N$,
+\begin{equation}\label{eq:telescope}
+(1-z)\prod_{n=0}^{N}\bigl(1+z^{2^n}\bigr) = 1 - z^{2^{N+1}}
+\end{equation}
+(a telescoping chain of difference-of-squares factorizations). If
+$z \in \partial\DG$ and $z^{2^{n_0}} = -1$, a factor vanishes and the product
+converges to $0$. Otherwise no factor vanishes. For $z \ne 1$,
+\eqref{eq:telescope} shows that the partial products $Q_N =
+\prod_{n=0}^{N}(1+z^{2^n})$ converge if and only if $z^{2^{N+1}}$ converges;
+if $z^{2^N} \to w$, then also $z^{2^{N+1}} \to w$, while
+$z^{2^{N+1}} = (z^{2^N})^2 \to w^2$ forces $w \in \{0, 1\}$, hence $w = 1$
+since $|w| = 1$. so we would need $z^{2^N} \to 1$. Write $z = e^{i\theta}$ and
+$d_N := \operatorname{dist}(2^N\theta, 2\pi\Z) \in [0,\pi]$; then
+$d_{N+1} = 2d_N$ whenever $d_N \le \pi/2$ (and $d_{N+1} \le 2d_N$ always). If
+$d_N \to 0$, then $d_N < \pi/2$ eventually, and $d_{N'+k} = 2^k d_{N'}$ would
+exceed $\pi/2$ unless $d_{N'} = 0$; so $d_N = 0$ for large $N$, i.e., $z$ is a
+root of unity of $2$-power order. But such a $z$ other than $z = 1$ satisfies
+$z^{2^m} = -1$ for some $m$ (a primitive $2^k$-th root $\zeta$ obeys
+$\zeta^{2^{k-1}} = -1$), and $z = 1$ gives $Q_N = 2^{N+1} \to \infty$. The
+cases $z^{2^{n_0}} = -1$ were already settled above, so for the remaining
+points of $\partial\DG$ the sequence $z^{2^N}$ does not converge at all, and
+by \eqref{eq:telescope} (with $1 - z \ne 0$) neither does $Q_N$. This proves
+the claim.
+
+Finally, the largest open set is $G = \DG$: any $G$ as in the problem must be
+contained in the set of convergence of the product, which contains no point of
+$\{|z| > 1\}$ and whose only points on $\partial\DG$ are roots of unity, none
+of which is interior to it; hence $G \subseteq \DG$, and $G = \DG$ works by
+the first paragraph.
+\end{solution}
+
+\begin{exercise}[9]
+Use Theorem 5.15 to show there is an analytic function $f$ on $\DG = \{z :
+|z| < 1\}$ which is not analytic on any region $G$ which properly contains
+$\DG$.
+\end{exercise}
+
+\begin{solution}
+Let $\{a_n\}_{n\ge1}$ be a sequence of points of $\DG$ which has \emph{no}
+accumulation point in $\DG$ but for which \emph{every} point of $\partial\DG$ is
+an accumulation point; the sequence of Exercise~4\,(c),
+$a_n=(1-2^{-n-2})e^{2\pi iq_n}$ with $\{q_n\}$ running through $\Q$ infinitely
+often, is one such example: $|a_n|\to1$, so no subsequence can converge inside
+$\DG$, while every point of $\partial\DG$ is approached by a subsequence.  Take
+$m_n=1$ for all $n$. By Theorem~5.15 there is $f\in\holo(\DG)$ whose only zeros
+are the points $a_n$, each of them simple. In particular $f$ is not the zero
+function, because the zero set of a non-zero analytic function has no
+accumulation point in the domain (and, as Theorem~5.15 asserts, the prescribed
+zeros are isolated).
+
+Suppose, towards a contradiction, that $G$ is a region with $\DG\subsetneq G$
+and $F\in\holo(G)$ satisfying $F=f$ on $\DG$. Since $G$ is connected and
+contains both $0\in\DG$ and a point $w\in G\setminus\overline{\DG}$, the
+continuous image $\{\|z\| : z\in G\}$ is an interval of $\R$ containing $0$ and
+$\|w\|\ge1$; hence it contains $1$, i.e.\ there is $b\in G$ with $\|b\|=1$, so
+$b\in G\cap\partial\DG$. By construction there are infinitely many $n$ with
+$a_n\to b$; those points belong to $G$, they are zeros of $F$ (because $F=f$ on
+$\DG$), and they accumulate at the point $b$ of $G$. The identity theorem
+(VII.4.3) applied to the region $G$ then makes $F$ identically zero, and so
+$f\equiv0$ on $\DG$, contradicting the description of the zeros of $f$. Thus $f$
+admits no analytic extension to any region which properly contains $\DG$.
+
+\medskip
+\textup{Remarks.} (i) The hypothesis ``$G$ is a region'' can be weakened to
+requiring only that $G\cap\DG$ meet the component on which $F$ is determined:
+what is used above is that the zeros of $F$ accumulate at an interior point of
+the domain of $F$. (ii) One may take any other sequence tending to the boundary
+and accumulating at every boundary point (e.g.\ the points $\rho_j e^{i\theta_k}$
+for an enumeration $\{\theta_k\}$ of a countable dense subset of $[0,2\pi)$ and
+$\rho_j\uparrow1$); what Theorem~5.15 needs is that the sequence have no
+accumulation point \emph{in} $\DG$, and what the identity theorem needs is that
+every point of $\partial\DG\cap G$ be an accumulation point of it.
+\end{solution}
+
+
+\begin{exercise}[10]
+Suppose $G$ is an open set and $\{f_n\}$ is a sequence in $\holo(G)$ such that
+$f(z) = \prod_{n=1}^\infty f_n(z)$ converges in $\holo(G)$. (a) Show that
+$\sum_{k=1}^\infty f_k'(z)\prod_{n\ne k}f_n(z)$ converges in $\holo(G)$ and
+equals $f'(z)$. (b) Assume that $f$ is not the identically zero function and
+let $K$ be a compact subset of $G$ such that $f(z) \ne 0$ for all $z$ in $K$.
+Show that $\displaystyle\frac{f'(z)}{f(z)} =
+\sum_{k=1}^\infty\frac{f_k'(z)}{f_k(z)}$ and the convergence is uniform over
+$K$.
+\end{exercise}
+
+\begin{remark}
+As is standard for this section (cf.\ Theorem 5.9), ``$\prod f_n$ converges in
+$\holo(G)$'' is read in the strong sense
+\[
+\forall K \Subset G \quad \sum_n \sup_{z\in K}|1 - f_n(z)| < \infty ,
+\]
+that is, absolute and uniform convergence of the product on compact subsets;
+the formalization makes exactly this hypothesis, expressed by pointwise bounds on
+compact sets by a summable sequence of constants rather than by sup-norms.
+Under it all tail products below are well defined by the Weierstrass
+$M$-test, and $\sum_n\|f_n'\|_K < \infty$ for every $K \Subset G$ by Cauchy's
+estimates applied to $f_n - 1$.
+\end{remark}
+
+\begin{solution}
+(a) Write $P_N := \prod_{n\le N}f_n$ and, for each $N$, let
+$R_N := \prod_{n>N}f_n$ be the tail product; the series
+$\sum_{n>N}(f_n-1)$ still converges absolutely and uniformly on compact sets,
+so $R_N \in \holo(G)$, $R_N \to 1$ in $\holo(G)$ (with $f = P_NR_N$ for every
+$N$), and
+\[
+S_N := \sum_{k=1}^{N}f_k'\prod_{n\ne k}f_n
+     = \sum_{k=1}^{N}f_k'\Bigl(\prod_{\substack{n\le N\\ n\ne k}}f_n\Bigr)R_N
+     = P_N'\cdot R_N \in \holo(G),
+\]
+by the finite Leibniz rule \textup{(2.1)}; the point is that the tail $R_N$
+does not depend on $k$, so it factors out of the sum. By \textup{(VII.2.1)},
+$P_N' \to f'$ in $\holo(G)$; and since $R_N \to 1$ in $\holo(G)$,
+\textup{(VII.2.1)} applied to $\{R_N\}$ gives $R_N' \to 0$ in $\holo(G)$,
+whence $R_N \to 1$ together with the local uniform boundedness of $\{P_N'\}$
+implies
+\[
+S_N - f' = P_N'(R_N - 1) \to 0 \cdot f' = 0 \quad\text{in } \holo(G)
+\]
+($\|P_N'(R_N-1)\|_K \le \sup_N\|P_N'\|_K\,\|R_N-1\|_K \to 0$). Hence
+$\sum_{k=1}^\infty f_k'\prod_{n\ne k}f_n$ converges in $\holo(G)$ to $f'$.
+(Equivalently, following the handwritten solution: $f' = (P_NR_N)' =
+P_N'R_N + P_NR_N'$ and $\|P_NR_N'\|_K \le \sup_N\|P_N\|_K\,\|R_N'\|_K \to 0$.)
+
+(b) Let $\delta := \min_{z\in K}|f(z)| > 0$. Since $f = P_NR_N$ with
+$R_N \to 1$ uniformly on $K$, no factor $f_n$ with $n \le N$ can vanish at a
+point of $K$ (else $P_N$ and hence $f$ would vanish there), and $|P_N| \ge
+2\delta/3$ on $K$ for all large $N$. The finite logarithmic-derivative
+identity, valid pointwise on $K$ where no factor vanishes, reads
+\[
+\frac{P_N'}{P_N} = \sum_{k=1}^{N}\frac{f_k'}{f_k}
+\qquad\text{on } K ;
+\]
+it follows from \textup{(2.1)} by dividing by $P_N = \prod_{n\le N}f_n$. Using
+\textup{(VII.2.1)} once more ($P_N' \to f'$ uniformly on $K$) and the boundedness
+of $\|P_N'\|_K$,
+\[
+\Bigl\|\frac{P_N'}{P_N} - \frac{f'}{f}\Bigr\|_K
+\le \frac{\|P_N'\|_K\,\|P_N - f\|_K}{(2\delta/3)\,\delta}
+ + \frac{\|P_N' - f'\|_K}{\delta} \longrightarrow 0 .
+\]
+That is, the $N$-th partial sums $\sum_{k\le N}f_k'/f_k$ converge to $f'/f$
+uniformly on $K$.
+\end{solution}
+
+
+\begin{exercise}[11]
+A subset $\mathcal{J}$ of $\holo(G)$, $G$ a region, is an \emph{ideal} iff:
+(i) $f$ and $g$ in $\mathcal{J}$ implies $af+bg$ is in $\mathcal{J}$ for all
+complex numbers $a$ and $b$; (ii) $f$ in $\mathcal{J}$ and $g$ any function in
+$\holo(G)$ implies $fg$ is in $\mathcal{J}$. $\mathcal{J}$ is called a
+\emph{proper ideal} if $\mathcal{J} \ne \{0\}$ and $\mathcal{J} \ne \holo(G)$;
+$\mathcal{J}$ is a \emph{maximal ideal} if $\mathcal{J}$ is a proper ideal and
+whenever $\mathcal{J}$ is an ideal with $\mathcal{J} \subset \mathcal{I}$ then
+either $\mathcal{J} = \mathcal{I}$ or $\mathcal{I} = \holo(G)$; $\mathcal{J}$
+is a \emph{prime ideal} if whenever $f$ and $g \in \holo(G)$ and $fg \in
+\mathcal{J}$ then either $f \in \mathcal{J}$ or $g \in \mathcal{J}$. If $f \in
+\holo(G)$ let $\Zer(f)$ be the set of zeros of $f$ counted according to their
+multiplicity (so $\Zer((z-a)^3) = \{a,a,a\}$). If $\mathcal{V} \subset
+\holo(G)$ then $\Zer(\mathcal{V}) = \bigcap\{\Zer(f) : f \in \mathcal{V}\}$,
+again counting multiplicities.
+(a) Show that $f \mid g$ iff $\Zer(f) \subset \Zer(g)$.
+(b) If $\mathcal{V} \subset \holo(G)$ and $\mathcal{V}$ contains a non-zero
+function, then $f$ is a \emph{greatest common divisor} of $\mathcal{V}$ if:
+(i) $f \mid g$ for each $g$ in $\mathcal{V}$ and (ii) whenever $h \mid g$ for
+each $g$ in $\mathcal{V}$, $h \mid f$; in symbols, $f = \operatorname{g.c.d.}
+\mathcal{V}$. Prove that $f = \operatorname{g.c.d.}\mathcal{V}$ iff
+$\Zer(f) = \Zer(\mathcal{V})$ and show that each non-empty subset of $\holo(G)$
+has a g.c.d.
+(c) If $A \subset G$ let $\mathcal{I}(A) = \{f \in \holo(G) : \Zer(f) \supset
+A\}$. Show that $\mathcal{I}(A)$ is a closed ideal in $\holo(G)$ and
+$\mathcal{I}(A) = \{0\}$ iff $A$ has a limit point in $G$.
+(d) Let $a \in G$ and $\mathcal{I} = \mathcal{I}(\{a\})$. Show that
+$\mathcal{I}$ is a maximal ideal.
+(e) Show that every maximal ideal in $\holo(G)$ is a prime ideal.
+(f) Give an example of an ideal which is not a prime ideal.
+\end{exercise}
+
+\begin{solution}
+Throughout, inclusions of $\Zer$-sets are inclusions of multisets: $\Zer(f)
+\subset \Zer(g)$ means $\operatorname{ord}(f,a) \le \operatorname{ord}(g,a)$
+for every $a \in G$.
+
+(a) ($\Longleftarrow$) Write $g = fh$; then
+$\operatorname{ord}(g,a) = \operatorname{ord}(f,a) + \operatorname{ord}(h,a)
+\ge \operatorname{ord}(f,a)$.
+($\Longrightarrow$) If $f \equiv 0$, then $\Zer(f) = G \subset \Zer(g)$ says
+$g \equiv 0$, and $g = f \cdot 1$. If $f \not\equiv 0$, then at every point
+$a \in G$, $\operatorname{ord}(f,a) \le \operatorname{ord}(g,a)$; hence the
+quotient $g/f$ is analytic at $a$, and the local quotients patch to a single
+$h \in \holo(G)$ with $g = fh$, because they agree on the dense set $\{f \ne
+0\}$.
+
+(b) ($\Longleftarrow$) Suppose $\Zer(f) = \Zer(\mathcal{V})$. Then
+$\Zer(f) \subset \Zer(g)$ for every $g \in \mathcal{V}$, so $f \mid g$ by
+(a): this is (i). If $h \mid g$ for every $g \in \mathcal{V}$, then
+$\Zer(h) \subset \bigcap_{\mathcal V}\Zer(g) = \Zer(\mathcal{V}) = \Zer(f)$,
+so $h \mid f$ by (a): this is (ii).
+($\Longrightarrow$) Let $f = \operatorname{g.c.d.}\mathcal{V}$; what must be
+proved is $\operatorname{ord}(f,a) = \operatorname{ord}(\mathcal{V},a)$ for
+every $a \in G$, where $\operatorname{ord}(\mathcal{V},a) := \min\{
+\operatorname{ord}(g,a) : g \in \mathcal{V}\}$ (the minimum exists because
+$\N \cup \{\infty\}$ is well ordered). If every member of $\mathcal{V}$ is
+identically zero, then $h \equiv 0$ is itself a common divisor of
+$\mathcal{V}$, so (ii) gives $0 \mid f$, i.e.\ $f \equiv 0$, and both orders
+are $\infty$. Otherwise $\mathcal{V}$ contains $g \not\equiv 0$, and
+$f \mid g$ forces $f \not\equiv 0$, so that $\operatorname{ord}(f,a)$ is
+finite. Fix $a \in G$ and write $m := \operatorname{ord}(f,a)$ and $k :=
+\operatorname{ord}(\mathcal{V},a)$. By (i) and (a), $\Zer(f) \subset \Zer(g)$
+for all $g \in \mathcal{V}$, so $m \le k$. If $m < k$, then $m + 1 \le k$,
+and the polynomial $h(z) := (z - a)^{m+1}$ satisfies
+$\operatorname{ord}(h,a) = m + 1 \le k \le \operatorname{ord}(g,a)$ and
+$\operatorname{ord}(h,a') = 0 \le \operatorname{ord}(g,a')$ off $a$; so $h$ is
+a common divisor of $\mathcal{V}$ by (a), whence $h \mid f$ by (ii), and (a)
+again gives $m + 1 = \operatorname{ord}(h,a) \le \operatorname{ord}(f,a) = m$
+--- a contradiction. Thus $m = k$, which is $\Zer(f) = \Zer(\mathcal{V})$ as
+multisets.
+
+\emph{Existence.} Let $\mathcal{V} \ne \emptyset$. If every member of
+$\mathcal{V}$ is identically zero, then $f \equiv 0$ plainly satisfies (i)
+and (ii). Otherwise, for each $a \in G$ let
+\[
+m_a := \min\{\operatorname{ord}(g,a) : g \in \mathcal{V},\ g \not\equiv 0\} \in \N ;
+\]
+the minimum exists since $\N$ is well ordered, $m_a > 0$ iff $a \in
+\Zer(\mathcal{V})$, and $A := \{a \in G : m_a > 0\}$ has no limit point in
+$G$ (it is contained in the zero set of any non-zero member of
+$\mathcal{V}$). By Theorem 5.15 there is $f \in \holo(G)$ with
+$\operatorname{ord}(f,a) = m_a$ for all $a$; then $\Zer(f) =
+\Zer(\mathcal{V})$ as multisets, and $f = \operatorname{g.c.d.}\mathcal{V}$
+by the first paragraph.
+
+(c) For $f,g \in \mathcal{I}(A)$ and $\alpha,\beta \in \Cx$, every point of
+$A$ is a zero of $\alpha f + \beta g$, and $\Zer(fh) \supset \Zer(f) \supset
+A$ for $h \in \holo(G)$, so $\mathcal{I}(A)$ is an ideal. If
+$f_n \in \mathcal{I}(A)$ converges to $f$ in $\holo(G)$, then $f(a) = \lim
+f_n(a) = 0$ for every $a \in A$, so $\mathcal{I}(A)$ is closed.
+Suppose $A$ has a limit point in $G$; then every $f \in \mathcal{I}(A)$
+vanishes on a set with a limit point in the region $G$, hence $f \equiv 0$
+by the identity theorem, and $\mathcal{I}(A) = \{0\}$. Conversely, if $A$ has
+no limit point in $G$, Theorem 5.15 provides a non-zero $f \in \holo(G)$ with
+$\Zer(f) = A$, so $\mathcal{I}(A) \ne \{0\}$.
+
+(d) $\mathcal{I} = \{f \in \holo(G) : f(a) = 0\}$ is a proper ideal: it is an
+ideal by (c), $z - a \in \mathcal{I} \ne \{0\}$, and $1 \notin \mathcal{I}$.
+Let $\mathcal{I} \subsetneq \mathcal{J} \subseteq \holo(G)$ be an ideal and
+pick $f \in \mathcal{J} \setminus \mathcal{I}$. Then $c := f(a) \ne 0$, and
+$g := f - c \in \mathcal{I}$ (as $g(a) = 0$), so $c = f - g \in \mathcal{J}$;
+hence $1 = c^{-1}c \in \mathcal{J}$ and $\mathcal{J} = \holo(G)$. Thus
+$\mathcal{I}$ is maximal.
+
+(e) Let $\mathcal{J}$ be maximal and $fg \in \mathcal{J}$ with $f \notin
+\mathcal{J}$. Then
+\[
+\mathcal{K} := \{u + fv : u \in \mathcal{J},\ v \in \holo(G)\}
+\]
+is an ideal (the sum $\mathcal{J} + (f)$ of ideals) with
+$\mathcal{J} \subsetneq \mathcal{K}$ (as $f \in \mathcal{K} \setminus
+\mathcal{J}$), so maximality gives $\mathcal{K} = \holo(G)$. Choose $u \in
+\mathcal{J}$ and $v \in \holo(G)$ with $u + fv = 1$; then
+$g = ug + (fg)v \in \mathcal{J}$, since $\mathcal{J}$ is an ideal containing
+$fg$ and $u$. So $\mathcal{J}$ is prime.
+
+(f) Fix $a \in G$ and let $\mathcal{J} := \{f \in \holo(G) :
+\operatorname{ord}(f,a) \ge 2\}$, the ideal generated by $(z-a)^2$. It is a
+non-zero proper ideal, but $(z-a) \cdot (z-a) \in \mathcal{J}$ while
+$z - a \notin \mathcal{J}$; so $\mathcal{J}$ is not prime. (It is, in fact,
+$\mathcal{I}(\{a\})^2$ in the notation of (c), and it sits strictly between
+$\{0\}$ and the maximal ideal $\mathcal{I}(\{a\})$ of (d).)
+\end{solution}
+
+\begin{exercise}[12]
+Find an entire function $f$ such that $f(n + in) = 0$ for every integer $n$
+(positive, negative or zero). Give the most elementary example possible (i.e.,
+choose the $p_n$ to be as small as possible).
+\end{exercise}
+
+\begin{solution}
+The points $n + in = n(1+i)$, $n \in \Z$, are the integer multiples of $1+i$,
+so the linear change of variable $w = z/(1+i)$ turns the problem into
+prescribing the zeros $\Z$. Since $\sin \pi w$ vanishes exactly at $\Z$, the
+function
+\[
+f(z) := \sin\Bigl(\frac{\pi z}{1+i}\Bigr)
+\]
+is entire and satisfies $f(n+in) = \sin(\pi n) = 0$ for every $n \in \Z$.
+Moreover $f$ has only simple zeros, because $\zeta \mapsto \sin(\pi\zeta)$
+has only simple zeros at the integers and $z \mapsto z/(1+i)$ is a bijection.
+
+\emph{Minimality of the elementary factors.} The zeros $\{n(1+i)\}$ have
+absolute values $|n|\sqrt2$, so after ordering, $|\zeta_n| \asymp n$; the
+convergence condition \textup{(5.13)} reads
+$\sum_n (r/|\zeta_n|)^{p_n+1} < \infty$ for all $r$, which is satisfied
+exactly when $p_n + 1 > 1$, i.e., for all $p_n \ge 1$ \emph{fails} at
+$p_n \equiv 0$: $\sum_n r/n$ diverges. Hence the elementary factors
+$E_1(z/\zeta_n)$ are required and $p_n = 0$ never suffices; equivalently,
+no product $\prod_n E_0(z/\zeta_n) = \prod_n (1 - z/\zeta_n)$ can converge
+to an entire function with these zeros. Our $f$, having only simple zeros
+and order $1$ growth, is the most elementary possibility: indeed by
+Theorem 5.14 every such $f$ has the form
+$\exp(g(z))\,z\prod_{n\ne0}E_1(z/\zeta_n)$, and here
+$\sin(\pi z/(1+i))$ realizes the product in closed form (the product for
+$\sin \pi w$ of Theorem 6.2, with $w = z/(1+i)$, using $E_1(u)E_1(-u) =
+1-u^2$).
+\end{solution}
+
+\begin{exercise}[13]
+Find an entire function $f$ such that $f(m + in) = 0$ for all possible
+integers $m, n$. Find the most elementary solution possible.
+\end{exercise}
+
+\begin{solution}
+The non-zero Gaussian integers $\zeta_{m,n} := m + in$ satisfy
+\[
+\sum_{(m,n) \ne (0,0)} \frac{1}{|m+in|^{\alpha}} < \infty
+\quad\Longleftrightarrow\quad \alpha > 2,
+\]
+by comparison with the integral $\int_1^\infty r^{1-\alpha}\,dr$ (there are
+$O(k)$ Gaussian integers of modulus $\in [k, k+1)$). Hence with all $p_n
+\equiv p := 2$ the convergence condition \textup{(5.13)} becomes
+$\sum_n (r/|\zeta_n|)^3 < \infty$, which converges; $p = 1$ fails since
+$\sum (r/|\zeta_n|)^2 \asymp \sum_k k\cdot k^{-2} = \sum_k 1/k$ diverges,
+and \emph{any} choice of exponents $\{p_n\}$ that works must have $p_n \ge 2$
+eventually along a subsequence of density-one shells --- in particular $p_n
+\equiv 1$ and $p_n \equiv 0$ are impossible, so $2$ is the smallest uniform
+choice. Theorem 5.12 then yields the entire function
+\[
+f(z) := z \prod_{(m,n) \ne (0,0)} E_2\Bigl(\frac{z}{m+in}\Bigr),
+\qquad
+E_2(u) := (1-u)\,e^{u + u^2/2},
+\]
+whose only zeros are the Gaussian integers $\Z[i]$, each simple (with the
+factor $z$ accounting for the origin). It is the most elementary solution
+possible, in the sense that the uniform exponent $p_n \equiv 2$ is minimal
+by the computation above.
+\end{solution}
+
+\section*{Formalization notes}
+Each argument above has a Lean counterpart in this repository, and the files are
+read in the order in which they depend on one another.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75.lean} --- the definitions and Exercises 1, 2, 5.}
+Conway's Definition 5.1 and Definition 5.5 are formalized from scratch as
+\texttt{Conway.ProdConverges} and
+\texttt{Conway.ProdConvergesAbsolutely} (a product is
+\texttt{ProdConverges} when the partial products converge, so that a product
+with a zero factor ``converges trivially'', Conway p.165).  The bridge between
+products and series is
+\texttt{Conway.summable\_norm\_log\_one\_add\_iff} (with the two estimates
+\texttt{Conway.norm\_log\_one\_add\_sub\_self\_le\_sq} and
+\texttt{Conway.norm\_le\_two\_norm\_log\_one\_add}), and the comparison tests
+used by the exercises are
+\texttt{Conway.one\_le\_prod\_one\_add},
+\texttt{Conway.sum\_le\_prod\_one\_add} and
+\texttt{Conway.summable\_of\_nonneg\_of\_bddSum}.  Exercises 1, 2 and 5 are
+\texttt{Conway.ex75\_ex1}, \texttt{Conway.ex75\_ex2} and
+\texttt{Conway.ex75\_ex5}; for the last one the closed form of the partial
+products is \texttt{Conway.prod\_range\_inv\_rpow} together with
+\texttt{Conway.tendsto\_realFactorial\_atTop}, so the product ``converges
+trivially'' to $0$.
+
+\smallskip
+\textbf{\texttt{Conway/Weierstrass.lean} --- Conway's Theorem 5.15.}  Mathlib has
+the local half of the theory of vanishing orders
+(\texttt{analyticOrderAt} in
+\texttt{Mathlib/Analysis/Analytic/Order.lean}) but it does not construct analytic
+functions with prescribed zeros, so Theorem 5.15 is introduced here as the axiom
+\texttt{Conway.weierstrassZeros}: the prescribed multiplicities are a function
+\texttt{ord : $\mathbb{C} \to \mathbb{N}$} whose support has no accumulation
+point in the region \texttt{G} (the repository's own
+\texttt{Conway.NoAccumulationIn}), and the
+conclusion identifies \texttt{analyticOrderAt f z} with \texttt{ord z} at every
+point of \texttt{G}.  Its restatement in terms of zero sets is
+\texttt{Conway.exists\_forall\_analyticOrderAt}, and the file also proves the two
+facts about discrete sets that the exercises need ---
+\texttt{Conway.NoAccumulationIn.union} and, from the identity theorem,
+\texttt{Conway.noAccumulationIn\_zeroSet} (with
+\texttt{Conway.analyticOrderAt\_ne\_top}) --- and the global division result
+\texttt{Conway.exists\_analyticOn\_mul}, obtained by gluing the local quotients
+\texttt{Conway.div\_germ} with the uniqueness
+\texttt{Conway.div\_germ\_unique}.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75b.lean} --- Exercises 3, 6, 7, 8.}  Exercise 3
+(\texttt{Conway.ex75\_ex3}) is the Weierstrass theorem applied to a discrete set
+of prescribed multiplicities; it is the first use of the axiom.  Exercise 6 needs
+the criteria \texttt{Conway.prodConverges\_of\_summable\_norm} and
+\texttt{Conway.prodConverges\_of\_exists\_eq\_zero}: the product
+$\prod(1+i/n)$ is \texttt{ProdConvergesAbsolutely}
+(\texttt{Conway.ex75\_ex6\_abs}) but not convergent
+(\texttt{Conway.not\_prodConverges\_ex75\_ex6}), because the arguments
+\texttt{Conway.ex6Phi} of the partial products tend to infinity
+(\texttt{Conway.tendsto\_ex6Phi\_atTop}).  Exercise 7 is
+\texttt{Conway.ex75\_ex7} via the closed form \texttt{Conway.prod\_ex75\_ex7} of
+the partial products, and Exercise 8 is split into the two products
+\texttt{Conway.ex75\_ex8\_one} and \texttt{Conway.ex75\_ex8\_two}, each with its
+trivially convergent complement
+(\texttt{Conway.ex75\_ex8\_one\_trivial},
+\texttt{Conway.ex75\_ex8\_two\_trivial}) and its regions of convergence
+\texttt{Conway.ex75\_ex8\_div\_one} and
+\texttt{Conway.ex75\_ex8\_div\_two}.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75c.lean} --- Exercise 4 and the API of Theorem 5.9.}
+This file first develops the function-valued infinite products of Theorem 5.9,
+\texttt{Conway.prodFun} (the partial products) and
+\texttt{Conway.prodFunLimit}, with continuity, differentiation
+(\texttt{Conway.differentiableOn\_prodFunLimit}), locally uniform convergence and
+the congruence lemmas \texttt{Conway.prodFun\_congr} and
+\texttt{Conway.prodFunLimit\_congr}.  Blaschke factors are
+\texttt{Conway.blaschkeFactor} and their product \texttt{Conway.blaschkeProduct}:
+Exercise 4 (a) and (b) are \texttt{Conway.ex75\_ex4\_b}, built from
+\texttt{Conway.summable\_blaschkeFactor\_sub\_one},
+\texttt{Conway.blaschkeProduct\_a\_eq\_zero},
+\texttt{Conway.blaschkeProduct\_eq\_zero} and
+\texttt{Conway.norm\_blaschkeProduct\_le\_one}; Exercise 4 (c) is
+\texttt{Conway.ex75\_ex4\_c}, where the sequence \texttt{Conway.ex4cSeq} is the
+enumeration $\{q_n\}$ of the remark above and
+\texttt{Conway.ex4cSeq\_dense} says that its limit points fill the unit circle.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75d.lean} --- Exercise 9.}  The density argument is
+\texttt{Conway.noAccumulationIn\_range\_of\_tendsto\_norm} together with
+\texttt{Conway.tendsto\_norm\_ex4cSeq} (the sequence of Exercise 4 (c) leaves
+every compact subset of $\DG$), and Exercise 9 is
+\texttt{Conway.ex75\_ex9}.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75c.lean}, \texttt{Conway/Ex75e.lean} --- Exercise 10.}
+The hypothesis that $\prod f_n$ converges in $\holo(G)$ is read in the strong
+sense of the remark above, i.e.\ of Definition 5.5 and Theorem 5.9, and it is
+formalized as \texttt{Conway.HypProd} in
+\texttt{Conway/Ex75c.lean}---by pointwise bounds on compact sets by a summable
+sequence of constants rather than by sup-norms.  Exercise 10 itself lives in
+\texttt{Conway/Ex75e.lean}, where the \texttt{prodFun} API of
+\texttt{Conway/Ex75c.lean} is extended with the tails
+\texttt{Conway.tailFun}, \texttt{Conway.tailProd} and \texttt{Conway.delProd}.
+Part (a), the local uniform convergence of the logarithmic derivatives, is
+\texttt{Conway.ex75\_ex10\_a}, and part (b), the identity
+$f' f^{-1} = \sum f_n' f_n^{-1}$, is \texttt{Conway.ex75\_ex10\_b}; the finite
+identity they need is \texttt{Conway.sum\_deriv\_smul\_delProd\_eq} and
+\texttt{Conway.div\_deriv\_prodFun\_eq}.  The two convergence steps which the
+handwriting takes from Cauchy's estimates are proved directly here, as
+\texttt{Conway.tendstoUniformlyOn\_mul\_tailProd} and
+\texttt{Conway.tendstoUniformlyOn\_div}, so that no Cauchy estimates appear.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75f.lean} --- Exercise 11.}
+This file first builds the vocabulary of the question: \texttt{Conway.holo}
+(the algebra $\holo(G)$), \texttt{Conway.zeroHolo}, \texttt{Conway.DividesOn}
+($f \mid g$), \texttt{Conway.ZerLe} ($\Zer(f) \subset \Zer(g)$, with
+multiplicities), \texttt{Conway.zerOrder} ($\operatorname{ord}(\mathcal{V},a)$),
+\texttt{Conway.IsGcdOn}, \texttt{Conway.IsIdeal} (with
+\texttt{IsProperIdeal}, \texttt{IsMaximalIdeal} and \texttt{IsPrimeIdeal}), and
+\texttt{Conway.vanishingIdeal} ($\mathcal{I}(A)$).  Then (a) is
+\texttt{Conway.dividesOn\_iff\_zerLe}; (b) is
+\texttt{Conway.isGcdOn\_iff\_zerOrder} together with the existence
+\texttt{Conway.exists\_isGcdOn}; (c) is \texttt{Conway.isIdeal\_vanishingIdeal},
+its closedness \texttt{Conway.mem\_vanishingIdeal\_of\_tendstoUniformlyOn} and
+\texttt{Conway.vanishingIdeal\_eq\_zeroHolo\_iff}; (d) is
+\texttt{Conway.isMaximalIdeal\_vanishingIdeal\_singleton}; (e) is
+\texttt{Conway.isPrimeIdeal\_of\_isMaximalIdeal} (with the ideal
+$\mathcal{J} + (f)$ as \texttt{Conway.idealAddMul}); and (f) is
+\texttt{Conway.not\_isPrimeIdeal\_orderTwoIdeal} for
+\texttt{Conway.orderTwoIdeal}.  An ideal is formalized as a predicate on sets of
+functions, because Mathlib's \texttt{Ideal} conceals its carrier behind
+accessors.
+
+\smallskip
+\textbf{\texttt{Conway/Ex75g.lean} --- Exercises 12 and 13.}
+Exercise 12 is the function \texttt{Conway.ex7512}, $z \mapsto \sin(\pi z /
+(1 + i))$: it is entire (\texttt{Conway.analyticOn\_ex7512}), it vanishes at the
+integral multiples of $1 + i$, and these are its only zeros
+(\texttt{Conway.ex7512\_eq\_zero}); the existence statement is
+\texttt{Conway.ex75\_ex12}.  For Exercise 13 the file writes the lattice
+\texttt{Conway.gaussianIntegers} and proves that distinct points of it are at
+distance at least $1$ (\texttt{Conway.one\_le\_norm\_gi}), hence that the lattice
+has no accumulation point (\texttt{Conway.noAccumulationIn\_gaussianIntegers}).
+Exercise 13, \texttt{Conway.ex75\_ex13}, then follows from the axiom
+\texttt{Conway.weierstrassZeros} applied to the order \texttt{Conway.giOrder},
+which prescribes simple zeros on the lattice: the conclusion says that the zero
+set is exactly $\Z[i]$ and that the vanishing order is $1$ there and $0$
+elsewhere.  The explicit product $z \prod_\gamma E_2(z/\gamma)$ of the
+handwriting is not written down, so this file does not reprove that it
+converges.
+
+\medskip
+\noindent The only input beyond Mathlib used anywhere in this section is Conway's
+Theorem 5.15, i.e.\ the axiom \texttt{Conway.weierstrassZeros} of
+\texttt{Conway/Weierstrass.lean}; it is used in Exercises 3, 9, 11 and 13,
+exactly as in the handwritten solution, and
+\texttt{\#print axioms} for the theorems above reports
+\texttt{[propext, Classical.choice, Quot.sound]} plus, for those exercises, that
+single axiom.  The statement of Exercise 8 follows the reading $z^{2^{n}}$ of the
+handwritten solution (the book's $z^{2n}$ gives the same answer).
+
+\end{document}

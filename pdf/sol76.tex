@@ -1,0 +1,304 @@
+\documentclass[11pt,leqno]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{exercise}[theorem]{Exercise}
+\newenvironment{solution}[0]{\par\noindent\emph{Solution.}\ }{\qed\par\medskip}
+\newenvironment{remark}[0]{\par\noindent\textsc{Remark.}\ }{\qed\par\medskip}
+\renewcommand{\theexercise}{\arabic{exercise}}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+
+\title{MA5217 Complex Analysis in One Variable:\\
+Conway, Chapter VII, Section 6: Examples and Applications\\
+(Solutions to Exercises 1--4)}
+\author{}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+These notes contain detailed solutions to Exercises 1--4 of Conway, \emph{Functions of
+One Complex Variable I}, Chapter VII, Section 6, following (and correcting where
+necessary) the handwritten solutions. The only input from the text is Euler's product
+\begin{equation}\label{eq:6.2}
+\sin \pi z \;=\; \pi z \prod_{n=1}^{\infty}\Big(1-\frac{z^{2}}{n^{2}}\Big)\tag{6.2}
+\end{equation}
+(Conway, VII, formula 6.2, obtained there from Theorem 5.15), together with its
+addendum that the product converges uniformly on compact subsets of $\C$; since
+$\sum_{n} z^{2}/n^{2}$ converges uniformly on compact sets, the product in fact
+converges \emph{absolutely} (Conway, VII Def. 5.1), so that its factors may be
+regrouped and split into sub-products at will, and by Weierstrass's theorem (VII,
+Thm 2.1) the product is an entire function. We repeatedly use the elementary facts
+\[ \sin 2w = 2\sin w\cos w,\qquad \sin(iw)=i\sinh w,\qquad \cos(iw)=\cosh w, \]
+\begin{equation}\label{eq:shift}
+\sin\Big(\pi\Big(z+\tfrac12\Big)\Big)=\cos\pi z,\qquad
+\cos u-\sin u=\sqrt2\,\cos\Big(u+\tfrac{\pi}{4}\Big)\ \ \text{ (for real, hence complex, } u),
+\end{equation}
+the last two following from the addition formulas for $\sin$ and $\cos$.
+
+\section{A product over the odd integers}
+
+All four exercises are derived from \eqref{eq:6.2} by splitting the factors into even
+and odd denominators. The bookkeeping is easiest once and for all:
+
+\begin{lemma}\label{lem:odd}
+For every $w\in\C$,
+$\displaystyle\prod_{k=1}^{\infty}\Big(1-\frac{w^{2}}{(2k-1)^{2}}\Big)=\cos\frac{\pi w}{2}.$
+\end{lemma}
+
+\begin{proof}
+The product converges absolutely and locally uniformly ($\sum_k w^2/(2k-1)^2<\infty$
+uniformly for $w$ in a compact set), so its partial products converge to an entire
+function $O(w)$. For each $N\ge1$ the exact algebraic identity
+\[ \prod_{n=1}^{2N+1}\Big(1-\frac{w^{2}}{n^{2}}\Big)
+=\prod_{k=1}^{N}\Big(1-\frac{w^{2}}{(2k)^{2}}\Big)\cdot
+\prod_{k=1}^{N+1}\Big(1-\frac{w^{2}}{(2k-1)^{2}}\Big),
+\]
+obtained by partitioning $\{1,\dots,2N+1\}=\{2,4,\dots,2N\}\sqcup\{1,3,\dots,2N+1\}$,
+gives, upon multiplication by $\pi w$ and with
+$\pi w\prod_{k\le N}\big(1-\frac{w^{2}}{4k^{2}}\big)
+=2\cdot\frac{\pi w}{2}\prod_{k\le N}\big(1-\frac{(w/2)^{2}}{k^{2}}\big)$, the identity
+\[ \pi w\prod_{n=1}^{2N+1}\Big(1-\frac{w^{2}}{n^{2}}\Big)
+=2\cdot\frac{\pi w}{2}\prod_{k=1}^{N}\Big(1-\frac{(w/2)^{2}}{k^{2}}\Big)\cdot
+\prod_{k=1}^{N+1}\Big(1-\frac{w^{2}}{(2k-1)^{2}}\Big). \]
+Let $N\to\infty$: by \eqref{eq:6.2} (along the subsequence of partial products
+$2N+1$) the left side converges to $\sin\pi w$; applying \eqref{eq:6.2} at the point
+$w/2$ the second factor converges to $2\sin\frac{\pi w}{2}$; and the third factor
+converges to $O(w)$ by absolute convergence. Hence
+\begin{equation}\label{eq:star}
+\sin \pi w = 2\sin\frac{\pi w}{2}\cdot O(w)\qquad\text{for all } w\in\C .
+\end{equation}
+The double-angle formula gives $\sin\pi w = 2\sin\frac{\pi w}{2}\cos\frac{\pi w}{2}$;
+subtracting from \eqref{eq:star},
+$2\sin\frac{\pi w}{2}\,\big(O(w)-\cos\frac{\pi w}{2}\big)=0$ for all $w$. Now
+$\sin\frac{\pi w}{2}\ne0$ for every $w\notin 2\Z$ (the zeros of $\sin$ are the
+multiples of $\pi$), and $2\Z$ is a closed set with empty interior, so $O-\cos(\pi\cdot/2)$
+is a continuous function on $\C$ vanishing on the dense set $C(2\Z)=\C\setminus2\Z$,
+hence vanishes everywhere.
+\end{proof}
+
+\begin{remark}
+This lemma is the rigorous substitute for the formal manipulation of dividing the two
+products $\frac{\sin\pi w}{\pi w}\big/\frac{\sin(\pi w/2)}{\pi w/2}$: nothing is ever
+divided by a possibly vanishing factor, and no identity-theorem argument beyond
+`continuous functions agreeing on a dense set agree' is required.
+\end{remark}
+
+\section{The exercises}
+
+\begin{exercise}[1]
+Show that $\displaystyle\cos \pi z=\prod_{n=1}^{\infty}\Big[1-\frac{4z^{2}}{(2n-1)^{2}}\Big]$
+for every complex number $z$.
+\end{exercise}
+
+\begin{solution}
+Apply Lemma~\ref{lem:odd} at $w:=2z$; the product converges absolutely, so that
+replacing its $k$-th factor by $1-\frac{(2z)^2}{(2k-1)^2}$ is legitimate:
+\[ \prod_{n=1}^{\infty}\Big(1-\frac{4z^{2}}{(2n-1)^{2}}\Big)=O(2z)=\cos\frac{\pi(2z)}{2}
+=\cos \pi z. \qedhere \]
+\end{solution}
+
+\begin{exercise}[2]
+Find a factorization for $\sinh z$ and $\cosh z$.
+\end{exercise}
+
+\begin{solution}
+For the hyperbolic sine, apply \eqref{eq:6.2} to $\sin$ at the point $w:=\frac{z}{\pi}$
+after the substitution $z\mapsto iz$ (all series/products below converge absolutely
+and locally uniformly, and $\sin(i\zeta)=i\sinh \zeta$, $\sinh(i\zeta)=i\sin\zeta$):
+\[ \sinh z = -i\,\sin(iz) = -i\Big[\pi(iz)\prod_{n=1}^{\infty}\Big(1-\frac{(iz)^{2}}{\pi^{2}n^{2}}\Big)\Big]
+= z\prod_{n=1}^{\infty}\Big(1+\frac{z^{2}}{\pi^{2}n^{2}}\Big). \]
+For the hyperbolic cosine, use $\cosh z=\cos(iz)$ and Exercise 1 at $\pi w=i z$, i.e.\
+$w=\frac{iz}{\pi}$:
+\[ \cosh z = \cos\Big(\pi\cdot\frac{iz}{\pi}\Big)
+=\prod_{n=1}^{\infty}\Big(1-\frac{4(iz/\pi)^{2}}{(2n-1)^{2}}\Big)
+=\prod_{n=1}^{\infty}\Big(1+\frac{4z^{2}}{\pi^{2}(2n-1)^{2}}\Big). \]
+Both products have only simple zeros, at $\{n\pi i:\,n\in\Z,\,n\ne0\}$ for $\sinh$
+(and a further simple zero of the prefactor $z$ at the origin, so that $\sinh$ has a
+single simple zero at $0$, as it should) and at $\{(n+\tfrac12)\pi i:n\in\Z\}$ for
+$\cosh$, as seen directly from $\sinh z=0\iff e^{2z}=1$ and $\cosh z=0\iff
+e^{2z}=-1$. \qed
+\end{solution}
+
+\begin{remark}
+The handwritten solution derives the product for $\sinh$ by feeding $e^{i\pi}=-1$ type
+identities into \eqref{eq:6.2} directly; substituting $iz$ and multiplying out $-i\cdot
+i\pi z=\pi z$ as above gives the same result with less risk of sign errors. The
+prefactor must be $z$ (not $\pi z$) because Conway asks for the factorization of
+$\sinh z$, not $\sinh\pi z$: numerically, $\sinh z = z(1+\frac{z^2}{\pi^2}+\cdots)$
+and $\sinh'(0)=1$.
+\end{remark}
+
+\begin{exercise}[3]
+Find a factorization of the function $\cos\Big(\dfrac{\pi z}{4}\Big)-\sin\Big(\dfrac{\pi z}{4}\Big)$.
+\end{exercise}
+
+\begin{solution}
+\textbf{Step 1 (rewrite).} For every $u\in\C$, expanding
+$\sqrt2\cos(u+\frac\pi4)=\sqrt2(\cos u\cos\frac\pi4-\sin u\sin\frac\pi4)=\cos u-\sin u$,
+we get with $u=\frac{\pi z}{4}$
+\[ \cos\frac{\pi z}{4}-\sin\frac{\pi z}{4}=\sqrt2\,\cos\Big(\frac{\pi z}{4}+\frac{\pi}{4}\Big)
+=\sqrt2\,\cos\Big(\frac{\pi (z+1)}{4}\Big). \]
+\textbf{Step 2 (apply Exercise 1).} Apply Exercise 1 at $w:=\frac{z+1}{4}$, so that
+$\pi w=\frac{\pi(z+1)}{4}$:
+\[ \cos\frac{\pi(z+1)}{4}=\prod_{n=1}^{\infty}\Big(1-\frac{4\big(\frac{z+1}{4}\big)^{2}}{(2n-1)^{2}}\Big)
+=\prod_{n=1}^{\infty}\Big(1-\frac{(z+1)^{2}}{4(2n-1)^{2}}\Big). \]
+Therefore
+\[ \boxed{\;\cos\frac{\pi z}{4}-\sin\frac{\pi z}{4}\;=\;\sqrt2\,\prod_{n=1}^{\infty}
+\Big(1-\frac{(z+1)^{2}}{4(2n-1)^{2}}\Big)\;} \]
+with absolute convergence on compact sets. As a check, the zeros of the left side are
+the solutions of $\cos\frac{\pi(z+1)}{4}=0$, i.e.\ $\frac{z+1}{4}\in\Z+\tfrac12$,
+i.e.\ $z=4n-3$ ($n\in\Z$): these are exactly the points where one factor of the
+product vanishes, since $1-\frac{(z+1)^2}{4(2n-1)^2}=0\iff z+1=\pm 2(2n-1)$, and
+$\{\pm(4n-2)-1:n\ge1\}=\{4n-3:n\in\Z\}$; each factor has a simple zero, and at
+$z=0$ the right side equals $\sqrt2\cos\frac\pi4=1$, matching
+$\cos 0-\sin 0=1$. \qed
+\end{solution}
+
+\begin{exercise}[4]
+(Wallis's formula.) Prove that
+$\displaystyle\int_{0}^{\pi/2}\sin^{n}t\,dt=\frac{n-1}{n}\int_{0}^{\pi/2}\sin^{n-2}t\,dt$
+for $n\ge2$, and use this result to prove
+\[ \frac{\pi}{2}=\lim_{N\to\infty}\prod_{n=1}^{N}\frac{(2n)^{2}}{(2n-1)(2n+1)} . \]
+\end{exercise}
+
+\begin{solution}
+Write $I_{n}:=\int_{0}^{\pi/2}\sin^{n}t\,dt$ ($n\ge0$); note $I_{0}=\frac\pi2$,
+$I_{1}=1$.
+
+\textbf{Step 1 (reduction formula).} For $n\ge2$, integrating by parts with
+$u=\sin^{n-1}t$, $dv=\sin t\,dt$, so that $du=(n-1)\sin^{n-2}t\cos t\,dt$ and
+$v=-\cos t$, and using $\cos^{2}=1-\sin^{2}$:
+\begin{align*}
+I_{n}&=\Big[-\cos t\,\sin^{n-1}t\Big]_{0}^{\pi/2}+(n-1)\int_{0}^{\pi/2}
+\cos^{2}t\,\sin^{n-2}t\,dt\\
+&=0+(n-1)\int_{0}^{\pi/2}\big(1-\sin^{2}t\big)\sin^{n-2}t\,dt=(n-1)\big(I_{n-2}-I_{n}\big),
+\end{align*}
+the boundary term vanishing because $\cos\frac\pi2=0=\sin 0$. Hence
+$I_{n}=\frac{n-1}{n}I_{n-2}$.
+
+\textbf{Step 2 (closed forms).} Iterating the reduction formula, for $m\ge1$,
+\begin{equation}\label{eq:Ieven}
+\begin{aligned}
+I_{2m}&=\frac{2m-1}{2m}\cdot\frac{2m-3}{2m-2}\cdots\frac12\cdot I_{0}
+=\frac{(2m-1)!!}{(2m)!!}\cdot\frac{\pi}{2},\\
+I_{2m+1}&=\frac{2m}{2m+1}\cdot\frac{2m-2}{2m-1}\cdots\frac23\cdot I_{1}
+=\frac{(2m)!!}{(2m+1)!!},
+\end{aligned}
+\end{equation}
+where $k!!$ denotes the double factorial (product of the positive integers $\le k$
+with the same parity as $k$); e.g., $(2m)!!=2\cdot4\cdots2m$ and
+$(2m-1)!!=1\cdot3\cdots(2m-1)$, so that $(2m)!!\,(2m-1)!!=(2m)!$.
+
+\textbf{Step 3 (squeeze).} Since $0\le\sin t\le1$ on $[0,\frac\pi2]$, the sequence
+$I_{n}$ is strictly positive and decreasing: $I_{2m+1}\le I_{2m}\le I_{2m-1}$.
+Dividing by $I_{2m+1}$ and applying the reduction formula at $n=2m+1$, which reads
+$I_{2m+1}=\frac{2m}{2m+1}I_{2m-1}$, we get
+\[ 1\le\frac{I_{2m}}{I_{2m+1}}\le\frac{I_{2m-1}}{I_{2m+1}}=\frac{2m+1}{2m}=1+\frac1{2m}
+\ \xrightarrow[m\to\infty]{}\ 1, \]
+so by the squeeze theorem
+\begin{equation}\label{eq:ratio}
+\frac{I_{2m}}{I_{2m+1}}\longrightarrow1 .
+\end{equation}
+
+\textbf{Step 4 (identification of the product).} The $N$-th partial product of the
+statement telescopes: the map $n\mapsto2n$ gives
+$\prod_{n=1}^{N}(2n-1)=(2N-1)!!$, $\prod_{n=1}^{N}(2n+1)=3\cdot5\cdots(2N+1)=(2N+1)!!$
+and $\prod_{n=1}^{N}(2n)^{2}=\big[(2N)!!\big]^{2}$, hence, with
+$W_{N}:=\prod_{n=1}^{N}\frac{(2n)^{2}}{(2n-1)(2n+1)}$,
+\[ W_{N}=\frac{\big[(2N)!!\big]^{2}}{(2N-1)!!\,(2N+1)!!}
+=\frac{(2N)!!}{(2N-1)!!}\cdot\frac{(2N)!!}{(2N+1)!!}. \]
+By \eqref{eq:Ieven} (at $m=N$ and at $m=N$ in the second displayed formula)
+$\frac{(2N)!!}{(2N-1)!!}=\frac{\pi}{2I_{2N}}$ and $\frac{(2N)!!}{(2N+1)!!}=I_{2N+1}$;
+therefore
+\[ W_{N}=\frac{\pi}{2}\cdot\frac{I_{2N+1}}{I_{2N}}\ \xrightarrow[N\to\infty]{\eqref{eq:ratio}}\
+\frac{\pi}{2}\cdot1=\frac{\pi}{2}. \qedhere \]
+\end{solution}
+
+\begin{remark}
+Two features of the handwritten solution are worth keeping in mind. First, the
+monotonicity squeeze of Step 3 is the only analytic input needed for the limit ---
+no asymptotics of the double factorials (Stirling) and no appeal to the value of
+$\int_0^{\pi/2}$ of any non-elementary function. Second, the identity
+$W_N=\frac\pi2\cdot\frac{I_{2N+1}}{I_{2N}}$ is best verified once, in closed form,
+from \eqref{eq:Ieven}; attempting to derive it as a telescoping product of ratios
+$\frac{I_{2k}}{I_{2k\pm1}}$ produces the same quantity and is more error-prone.
+Note also that $W_N<\frac\pi2$ for all $N$ (each factor $\frac{(2n)^2}{(2n-1)(2n+1)}>1$,
+and the sequence is increasing), as the intermediate-value squeeze of Step 3 also
+shows.
+\end{remark}
+
+\section{Formalization notes (Lean)}
+
+The results of this section are formalized in two files of this repository.
+
+\medskip
+\textbf{Exercises 1--3: \texttt{Conway/Ex76.lean}.}
+The input is Mathlib's limit form of Euler's product,
+\texttt{Complex.tendsto\_euler\_sin\_prod}
+(\texttt{Mathlib/Analysis/SpecialFunctions/Trigonometric/EulerSineProd.lean}),
+restated for Conway's \texttt{Conway.prodFunLimit} as \texttt{Conway.eulerF} and
+\texttt{Conway.sin\_pi\_mul\_eq}.  Splitting a finite product into its even and odd
+denominators is the \texttt{Finset} partition \texttt{Conway.range\_two\_mul\_add\_one},
+applied in \texttt{Conway.prodFun\_eulerF\_split} and
+\texttt{Conway.prodFunLimit\_eulerF\_split}.  The odd part is
+\texttt{Conway.oddProd}, for which summability on compact sets
+(\texttt{Conway.summable\_oddFactors}), the convergence
+\texttt{Conway.tendsto\_oddProd}, locally uniform convergence
+\texttt{Conway.tendstoUniformlyOn\_oddProd} and continuity
+\texttt{Conway.continuous\_oddProd} are proved.  Lemma 1.1 of the handwritten
+solution is \texttt{Conway.oddProd\_eq\_cos}: both sides are continuous, they agree on
+\texttt{Conway.eqOn\_oddProd\_cos\_pi\_div\_two}, and that set is dense
+(\texttt{Conway.dense\_sin\_pi\_div\_two\_ne\_zero}, proved by shifting a point
+orthogonally to the real axis, \texttt{Conway.im\_shift}), so
+\texttt{Continuous.ext\_on} identifies the two functions.  Exercises 1--3 are then
+\texttt{Conway.cos\_pi\_mul\_eq\_tprod}, \texttt{Conway.sinh\_eq\_tprod},
+\texttt{Conway.cosh\_eq\_tprod} and
+\texttt{Conway.cos\_pi\_div\_four\_sub\_sin\_eq\_tprod}.
+
+\medskip
+\textbf{Exercise 4: \texttt{Conway/Ex76w.lean}.}
+Conway's integral is \texttt{Conway.II n} $=I_n$, with the initial values
+\texttt{Conway.II\_zero} and \texttt{Conway.II\_one}.  Step 1 is
+\texttt{Conway.II\_rec}: instead of invoking an integration-by-parts lemma, the
+derivative of $t\mapsto-\cos t\sin^{n+1}t$ is computed
+(\texttt{Conway.hasDerivAt\_sin\_pow\_mul\_cos}, using $\cos^2=1-\sin^2$) and
+integrated with \texttt{intervalIntegral.integral\_deriv\_eq\_sub}; the form stated in
+the book, for $n\ge2$, is \texttt{Conway.II\_reduction}.  Step 2 is
+\texttt{Conway.II\_even} and \texttt{Conway.II\_odd}, stated with the double-factorial
+products \texttt{Conway.wallisP} and \texttt{Conway.wallisQ} (whence the strict
+positivity \texttt{Conway.II\_pos\_even} and \texttt{Conway.II\_pos\_odd}).  In Step 3
+the monotonicity \texttt{Conway.II\_le} (\texttt{integral\_mono\_on} applied to
+$0\le\sin t\le1$) gives the two bounds
+\texttt{Conway.wallisRatio\_le\_one} and
+\texttt{Conway.one\_sub\_inv\_le\_wallisRatio} for
+\texttt{Conway.wallisRatio} $m=I_{2m+1}/I_{2m}$, and the squeeze theorem yields
+\texttt{Conway.tendsto\_wallisRatio}.  Step 4 identifies Conway's partial products
+\texttt{Conway.wallisProd} with the squeezed ratio: the change of index $n=k+1$ is
+\texttt{Conway.wallisProd\_eq\_wallisProdShift}, the telescoping is
+\texttt{Conway.wallisProdShift\_eq\_wallisQ\_div\_wallisP}, and
+\texttt{Conway.wallisProd\_eq\_wallisRatio} says
+$W_N=\frac\pi2\cdot\frac{I_{2N+1}}{I_{2N}}$; the limit is
+\texttt{Conway.tendsto\_wallis\_prod}.  Mathlib's own Wallis lemmas
+(\texttt{Real.Wallis}, \texttt{Real.tendsto\_prod\_pi\_div\_two} in
+\texttt{Mathlib/Analysis/Real/Pi/Wallis.lean}) express the same product with a
+different indexing and are \emph{not} used, so that the formalized proof follows the
+handwritten reduction-formula argument.
+
+\medskip
+\noindent Like \texttt{Ex75.lean}, these files need no new axiom:
+\texttt{\#print axioms} for \texttt{Conway.tendsto\_wallis\_prod} and for the results
+of Exercises 1--3 reports only
+\texttt{[propext, Classical.choice, Quot.sound]}.  The axiom
+\texttt{weierstrassZeros} (Conway's Theorem 5.15) is needed only for some exercises of
+Section 5.
+
+\end{document}
